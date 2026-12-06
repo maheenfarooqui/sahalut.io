@@ -1,7 +1,8 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: "Manrope", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-sans: "Playfair Display", ui-serif, Georgia, "Times New Roman", serif;
+  --font-display: "Playfair Display", ui-serif, Georgia, serif;
 
   /* Navy (sidebar, headings, dark cards) */
   --color-navy-950: #0d2140;
@@ -37,6 +38,39 @@
   body {
     @apply bg-mist-100 font-sans text-ink antialiased;
   }
+
+  /* Design: kahin bhi rounded corner nahi (sharp, 0px) */
+  *,
+  *::before,
+  *::after,
+  ::file-selector-button {
+    border-radius: 0 !important;
+  }
+
+  /* Har clickable cheez par pointer cursor */
+  button,
+  [role="button"],
+  [role="tab"],
+  [role="radio"],
+  a[href],
+  select,
+  summary,
+  label:has(> input[type="radio"]),
+  label:has(> input[type="checkbox"]),
+  input[type="radio"],
+  input[type="checkbox"],
+  input[type="date"],
+  input[type="file"],
+  ::file-selector-button {
+    cursor: pointer;
+  }
+  button:disabled,
+  select:disabled,
+  input:disabled,
+  [aria-disabled="true"] {
+    cursor: not-allowed;
+  }
+
   :focus-visible {
     outline: 2px solid var(--color-brand-500);
     outline-offset: 2px;
@@ -51,5 +85,24 @@
       animation-duration: 0.01ms !important;
       transition-duration: 0.01ms !important;
     }
+  }
+}
+
+/* Typewriter ka blinking cursor */
+@keyframes caret-blink {
+  50% {
+    opacity: 0;
+  }
+}
+.caret {
+  animation: caret-blink 1s step-end infinite;
+}
+
+@keyframes loader-slide {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(300%);
   }
 }

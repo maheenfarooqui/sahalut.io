@@ -30,7 +30,7 @@ app.use(
   cors({
     origin(origin, cb) {
       // origin undefined = Postman / server-to-server
-      if (!origin || env.clientUrls.includes(origin)) return cb(null, true);
+      if (env.isAllowedOrigin(origin)) return cb(null, true);
       cb(null, false);
     },
     credentials: true,

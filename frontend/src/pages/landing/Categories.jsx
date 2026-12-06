@@ -1,3 +1,5 @@
+import { motion } from "framer-motion";
+import { Reveal, Stagger, staggerItem, cardHover } from "../../components/motion/Reveal";
 import { BookOpen, HeartPulse, Home, Receipt } from "lucide-react";
 import { CATEGORIES, SERVICES } from "../../config/catalog";
 import { formatCurrency } from "../../lib/format";
@@ -8,13 +10,15 @@ export default function Categories() {
   return (
     <section id="services" className="bg-mist-50 py-20">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
-        <h2 className="text-3xl font-extrabold tracking-tight text-navy-900 sm:text-4xl">17 services across Karachi</h2>
-        <p className="mt-3 max-w-xl text-muted">Prices are ranges. Your provider confirms the final amount before you pay.</p>
-        <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        <Reveal>
+          <h2 className="text-3xl font-extrabold tracking-tight text-navy-900 sm:text-4xl">17 services across Karachi</h2>
+          <p className="mt-3 max-w-xl text-muted">Prices are ranges. Your provider confirms the final amount before you pay.</p>
+        </Reveal>
+        <Stagger className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {CATEGORIES.map((c) => {
             const Icon = ICONS[c] || Home;
             return (
-              <article key={c} className="rounded-lg bg-white p-5 shadow-card">
+              <motion.article key={c} variants={staggerItem} {...cardHover} className="bg-white p-5 shadow-card transition-shadow hover:shadow-lift">
                 <span className="grid size-11 place-items-center rounded-full bg-brand-100 text-brand-700">
                   <Icon className="size-5" aria-hidden="true" />
                 </span>
@@ -27,10 +31,10 @@ export default function Categories() {
                     </li>
                   ))}
                 </ul>
-              </article>
+              </motion.article>
             );
           })}
-        </div>
+        </Stagger>
       </div>
     </section>
   );

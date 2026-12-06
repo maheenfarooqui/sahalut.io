@@ -18,7 +18,7 @@ export default function CountBarChart({ title, data, valueLabel = "Bookings", hi
               formatter={(v) => [formatNumber(v), valueLabel]}
               contentStyle={{ borderRadius: 8, border: "none", boxShadow: "0 8px 24px rgba(18,41,74,.18)" }}
             />
-            <Bar dataKey="value" radius={[3, 3, 0, 0]} maxBarSize={36}>
+            <Bar dataKey="value" radius={0} maxBarSize={36}>
               {data.map((d) => (
                 <Cell key={d.label} fill={highlightMax && d.value === max && max > 0 ? "#f7a21b" : "#1b3d66"} />
               ))}

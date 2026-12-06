@@ -5,7 +5,7 @@ import Card from "../../components/ui/Card";
 import Badge from "../../components/ui/Badge";
 import Button from "../../components/ui/Button";
 import Skeleton from "../../components/ui/Skeleton";
-import { LogoMark } from "../../components/layout/Logo";
+import { Wordmark } from "../../components/layout/Logo";
 import { QueryError } from "../../components/common/QueryState";
 import { walletService } from "../../services/wallet.service";
 import { queryKeys } from "../../lib/queryKeys";
@@ -49,9 +49,8 @@ export default function ReceiptPage() {
       <Card className="overflow-hidden print:shadow-none">
         <div className="flex items-center justify-between gap-4 bg-gradient-to-br from-navy-800 to-navy-950 p-6 text-white">
           <div className="flex items-center gap-3">
-            <LogoMark className="size-10" />
             <div>
-              <p className="text-lg font-extrabold">{site.name} receipt</p>
+              <p className="text-lg font-extrabold"><Wordmark light className="text-xl" /> receipt</p>
               <p className="text-xs text-navy-100">{r.receiptNumber}</p>
             </div>
           </div>

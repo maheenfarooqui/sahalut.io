@@ -169,7 +169,7 @@ export default function DashboardLayout() {
         <div className="flex min-w-0 flex-1 flex-col">
           <header className="flex items-center justify-between gap-4 border-b border-mist-200 bg-white/60 px-5 py-4 sm:px-8 print:hidden">
             <div className="flex items-center gap-3">
-              <Logo className="lg:hidden [&>span]:hidden" />
+              <Logo className="lg:hidden" />
               <h1 className="text-xl font-bold text-navy-900">Dashboard {titles[user.role]}</h1>
             </div>
             <div className="flex items-center gap-2 sm:gap-3">

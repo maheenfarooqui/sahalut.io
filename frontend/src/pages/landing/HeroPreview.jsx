@@ -1,12 +1,18 @@
+import { motion } from "framer-motion";
+
 // Sirf dikhane ke liye illustration (screen readers ke liye hidden). Asli data dashboard mein hai.
 const steps = ["Requested", "Accepted", "On the way", "In Progress", "Completed"];
 
 export default function HeroPreview() {
   return (
     <div aria-hidden="true" className="relative mx-auto w-full max-w-xl">
-      <div className="absolute -right-6 -top-8 size-44 rounded-full bg-brand-500 sm:-right-10 sm:size-56" />
+      <motion.div
+        className="absolute -right-6 -top-8 size-44 bg-brand-500 sm:-right-10 sm:size-56"
+        animate={{ y: [0, -14, 0], rotate: [0, 4, 0] }}
+        transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
+      />
 
-      <div className="relative flex overflow-hidden rounded-xl bg-mist-50 shadow-lift ring-1 ring-navy-900/5">
+      <motion.div whileHover={{ y: -6 }} transition={{ type: "spring", stiffness: 250, damping: 20 }} className="relative flex overflow-hidden bg-mist-50 shadow-lift ring-1 ring-navy-900/5">
         <div className="hidden w-28 shrink-0 bg-navy-800 p-4 sm:block">
           <div className="mx-auto grid size-12 place-items-center rounded-full bg-navy-950">
             <span className="size-7 rounded-full bg-white" />
@@ -59,7 +65,7 @@ export default function HeroPreview() {
             <p className="text-[11px] font-bold text-navy-900">Payment successful. Receipt RC-2026-0042</p>
           </div>
         </div>
-      </div>
+      </motion.div>
     </div>
   );
 }

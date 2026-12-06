@@ -16,6 +16,13 @@ export const env = {
   jwtSecret: process.env.JWT_SECRET || process.env.JWTSECRECT_KEY,
   clientUrls,
   clientUrl: clientUrls[0],
+  // CORS + Socket.IO: CLIENT_URL wale origins. Development mein localhost/127.0.0.1 ka koi bhi port bhi chalega
+  // (Vite 5173 busy ho to 5174 par khulta hai; tab "Cannot reach the server" na aaye).
+  isAllowedOrigin(origin) {
+    if (!origin || clientUrls.includes(origin)) return true;
+    const isProd = process.env.NODE_ENV === "production" || Boolean(process.env.VERCEL);
+    return !isProd && /^http:\/\/(localhost|127\.0\.0\.1|\[::1\]):\d+$/.test(origin);
+  },
   googleSuccessPath: process.env.GOOGLE_SUCCESS_PATH || "/auth/google/success",
   googleFailurePath: process.env.GOOGLE_FAILURE_PATH || "/login",
   // Frontend alag domain par ho to cookie block ho sakti hai, isliye token query mein bhi bheja jata hai

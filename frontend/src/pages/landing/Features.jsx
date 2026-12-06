@@ -1,5 +1,7 @@
 import { BadgeCheck, Bell, LayoutDashboard, Radio, ShieldCheck, Wallet } from "lucide-react";
 import { cn } from "../../lib/cn";
+import { motion } from "framer-motion";
+import { Reveal, Stagger, staggerItem, cardHover } from "../../components/motion/Reveal";
 
 const features = [
   {
@@ -25,24 +27,24 @@ export default function Features() {
   return (
     <section id="features" className="bg-white py-20">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
-        <h2 className="max-w-xl text-3xl font-extrabold tracking-tight text-navy-900 sm:text-4xl">
+        <Reveal as="h2" className="max-w-xl text-3xl font-extrabold tracking-tight text-navy-900 sm:text-4xl">
           Everything a household needs, in one trusted place
-        </h2>
+        </Reveal>
 
-        <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <Stagger className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {features.map(({ icon: Icon, title, text, className, tone }) => {
             const dark = tone === "dark";
             return (
-              <article key={title} className={cn("rounded-lg p-6", className || "bg-mist-50 ring-1 ring-mist-200")}>
-                <span className={cn("grid size-11 place-items-center rounded-full", dark ? "bg-brand-500 text-navy-950" : "bg-navy-800 text-white")}>
+              <motion.article key={title} variants={staggerItem} {...cardHover} className={cn("p-6 transition-shadow hover:shadow-lift", className || "bg-mist-50 ring-1 ring-mist-200")}>
+                <span className={cn("grid size-11 place-items-center", dark ? "bg-brand-500 text-navy-950" : "bg-navy-800 text-white")}>
                   <Icon className="size-5" aria-hidden="true" />
                 </span>
                 <h3 className={cn("mt-5 text-xl font-bold", dark ? "text-white" : "text-navy-900")}>{title}</h3>
                 <p className={cn("mt-2 max-w-md leading-relaxed", dark ? "text-navy-100" : "text-muted")}>{text}</p>
-              </article>
+              </motion.article>
             );
           })}
-        </div>
+        </Stagger>
       </div>
     </section>
   );

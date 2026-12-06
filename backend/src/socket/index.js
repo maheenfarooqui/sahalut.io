@@ -19,7 +19,7 @@ function tokenFromHandshake(handshake) {
 
 export function initSocket(httpServer) {
   const io = new Server(httpServer, {
-    cors: { origin: env.clientUrls, credentials: true },
+    cors: { origin: (origin, cb) => cb(null, env.isAllowedOrigin(origin)), credentials: true },
   });
 
   // JWT auth: bina valid token ke connection hi reject (client ko "connect_error" milta hai)
