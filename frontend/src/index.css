@@ -1,0 +1,55 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Manrope", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+
+  /* Navy (sidebar, headings, dark cards) */
+  --color-navy-950: #0d2140;
+  --color-navy-900: #12294a;
+  --color-navy-800: #1b3d66;
+  --color-navy-700: #2b5385;
+  --color-navy-100: #dde6f2;
+
+  /* Brand orange (CTAs, highlights) */
+  --color-brand-700: #a45f00;
+  --color-brand-600: #e98e05;
+  --color-brand-500: #f7a21b;
+  --color-brand-100: #fdeccf;
+
+  /* Cool grey surfaces */
+  --color-mist-50: #f6f8fb;
+  --color-mist-100: #eceff5;
+  --color-mist-200: #e1e6ef;
+  --color-mist-300: #ccd4e1;
+
+  --color-ink: #162a43;
+  --color-muted: #5f6f86;
+
+  --shadow-card: 0 1px 2px rgb(18 41 74 / 0.06), 0 10px 24px -12px rgb(18 41 74 / 0.18);
+  --shadow-lift: 0 2px 4px rgb(18 41 74 / 0.08), 0 18px 40px -16px rgb(18 41 74 / 0.35);
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 5rem;
+  }
+  body {
+    @apply bg-mist-100 font-sans text-ink antialiased;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-brand-500);
+    outline-offset: 2px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
