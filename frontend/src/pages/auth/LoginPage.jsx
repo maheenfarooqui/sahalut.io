@@ -71,7 +71,7 @@ export default function LoginPage() {
 
       <p className="mt-8 text-center text-sm text-muted">
         New here?{" "}
-        <Link to="/signup" className="font-bold text-navy-800 underline-offset-4 hover:underline">
+        <Link to="/signup" className="font-bold text-brand-400 underline-offset-4 hover:underline">
           Create an account
         </Link>
       </p>

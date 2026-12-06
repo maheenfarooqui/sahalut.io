@@ -28,7 +28,7 @@ function Welcome({ user, text, action }) {
   return (
     <div className="flex flex-wrap items-end justify-between gap-4">
       <div>
-        <h2 className="text-2xl font-extrabold tracking-tight text-navy-900">Assalam-o-Alaikum, {user.username}</h2>
+        <h2 className="text-2xl font-extrabold tracking-tight text-heading">Assalam-o-Alaikum, {user.username}</h2>
         <p className="mt-1 text-sm text-muted">{text}</p>
       </div>
       {action}
@@ -96,9 +96,9 @@ function ProviderOverview({ user }) {
           Application rejected: {p.rejectionReason}. <Button to="/dashboard/provider/apply" size="sm" variant="outline" className="ml-2">Re-apply</Button>
         </Alert>
       ) : (
-        <div className="flex flex-wrap items-center gap-3 rounded-lg bg-white p-4 shadow-card">
-          <BadgeCheck className="size-6 text-emerald-600" aria-hidden="true" />
-          <p className="font-bold text-navy-900">{p.businessName}</p>
+        <div className="flex flex-wrap items-center gap-3 rounded-lg bg-surface p-4 shadow-card">
+          <BadgeCheck className="size-6 text-emerald-400" aria-hidden="true" />
+          <p className="font-bold text-heading">{p.businessName}</p>
           <Badge status="verified">Verified</Badge>
           <span className="text-sm text-muted">Customers can see and book you.</span>
         </div>

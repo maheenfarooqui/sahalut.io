@@ -98,7 +98,7 @@ export default function ServicesPage() {
               <Card key={p._id} className="flex flex-col p-5 transition-shadow hover:shadow-lift">
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
-                    <h3 className="truncate text-lg font-extrabold text-navy-900">{p.businessName}</h3>
+                    <h3 className="truncate text-lg font-extrabold text-heading">{p.businessName}</h3>
                     <p className="text-xs text-muted">@{p.user?.username}</p>
                   </div>
                   {p.isVerified && <VerifiedBadge />}
@@ -106,7 +106,7 @@ export default function ServicesPage() {
                 <Stars value={p.ratingAvg} count={p.ratingCount} className="mt-2" />
                 <div className="mt-3 flex flex-wrap gap-1.5">
                   {p.services.slice(0, 3).map((c) => (
-                    <span key={c} className="rounded-full bg-mist-100 px-2.5 py-0.5 text-xs font-semibold text-navy-800">
+                    <span key={c} className="rounded-full bg-mist-100 px-2.5 py-0.5 text-xs font-semibold text-brand-400">
                       {getService(c)?.name || c}
                     </span>
                   ))}
@@ -120,7 +120,7 @@ export default function ServicesPage() {
                   <p className="text-sm text-muted">
                     {p.hourlyRate ? (
                       <>
-                        <b className="text-navy-900">{formatCurrency(p.hourlyRate)}</b>/hr
+                        <b className="text-heading">{formatCurrency(p.hourlyRate)}</b>/hr
                       </>
                     ) : (
                       `${p.experienceYears || 0} yrs experience`
@@ -128,7 +128,7 @@ export default function ServicesPage() {
                   </p>
                   <Link
                     to={`/dashboard/services/${p._id}${service ? `?service=${service}` : ""}`}
-                    className="inline-flex h-9 items-center rounded-md bg-brand-500 px-3 text-sm font-semibold text-navy-950 hover:bg-brand-600"
+                    className="inline-flex h-9 items-center rounded-md bg-brand-500 px-3 text-sm font-semibold text-black hover:bg-brand-600"
                   >
                     View & book
                   </Link>

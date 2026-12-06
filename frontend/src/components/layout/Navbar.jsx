@@ -17,13 +17,13 @@ export default function Navbar() {
   const { isAuthenticated, status } = useAuth();
 
   return (
-    <header className="sticky top-0 z-40 border-b border-mist-200 bg-white/90 backdrop-blur">
+    <header className="sticky top-0 z-40 border-b border-white/10 bg-black/70 backdrop-blur-xl">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
         <Logo />
 
         <nav aria-label="Main" className="hidden items-center gap-8 md:flex">
           {links.map((l) => (
-            <Link key={l.href} to={l.href} className="text-sm font-semibold text-muted hover:text-navy-900">
+            <Link key={l.href} to={l.href} className="link-underline text-sm font-semibold text-muted transition-colors hover:text-brand-400">
               {l.label}
             </Link>
           ))}
@@ -48,7 +48,7 @@ export default function Navbar() {
 
         <button
           type="button"
-          className="grid size-10 place-items-center rounded-md text-navy-900 hover:bg-mist-100 md:hidden"
+          className="grid size-10 place-items-center rounded-md text-heading hover:bg-mist-100 md:hidden"
           onClick={() => setOpen((o) => !o)}
           aria-expanded={open}
           aria-controls="mobile-menu"
@@ -59,7 +59,7 @@ export default function Navbar() {
       </div>
 
       {open && (
-        <div id="mobile-menu" className="border-t border-mist-200 bg-white px-4 pb-5 pt-3 md:hidden">
+        <div id="mobile-menu" className="border-t border-mist-200 bg-surface px-4 pb-5 pt-3 md:hidden">
           <nav aria-label="Mobile" className="flex flex-col">
             {links.map((l) => (
               <Link

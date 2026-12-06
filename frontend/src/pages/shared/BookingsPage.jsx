@@ -128,7 +128,7 @@ export default function BookingsPage() {
               <tbody className="divide-y divide-mist-200">
                 {data.bookings.map((b) => (
                   <tr key={b._id} className="align-top hover:bg-mist-50">
-                    <td className="px-5 py-4 font-bold text-navy-900">{b.trackingNumber}</td>
+                    <td className="px-5 py-4 font-bold text-heading">{b.trackingNumber}</td>
                     <td className="px-5 py-4">
                       <p className="font-semibold text-ink">{b.service?.name}</p>
                       <p className="text-xs text-muted">{b.service?.category} · {b.area}</p>
@@ -142,14 +142,14 @@ export default function BookingsPage() {
                       {b.slot && <span className="block text-xs">{b.slot}</span>}
                     </td>
                     <td className="px-5 py-4">
-                      <p className="font-bold text-navy-900">{formatCurrency(b.quotedPrice)}</p>
+                      <p className="font-bold text-heading">{formatCurrency(b.quotedPrice)}</p>
                       <Badge status={b.paymentStatus} className="mt-1" />
                     </td>
                     <td className="px-5 py-4">
                       <Badge status={b.status} />
                     </td>
                     <td className="px-5 py-4 text-right">
-                      <Link to={`/dashboard/bookings/${b._id}`} className="font-bold text-navy-800 hover:underline">
+                      <Link to={`/dashboard/bookings/${b._id}`} className="font-bold text-brand-400 hover:underline">
                         Open
                       </Link>
                     </td>

@@ -56,7 +56,7 @@ function TopUpModal({ open, onClose }) {
               onClick={() => changeAmount(String(q))}
               className={cn(
                 "rounded-full border px-3 py-1.5 text-sm font-bold",
-                Number(amount) === q ? "border-navy-800 bg-navy-800 text-white" : "border-mist-300 text-navy-900 hover:border-brand-500"
+                Number(amount) === q ? "border-navy-800 bg-navy-800 text-white" : "border-mist-300 text-heading hover:border-brand-500"
               )}
             >
               {formatCurrency(q)}
@@ -101,7 +101,7 @@ export default function WalletPage() {
         <div className="rounded-lg bg-gradient-to-br from-navy-800 to-navy-950 p-6 text-white shadow-lift">
           <div className="flex items-center justify-between">
             <p className="text-sm font-semibold text-navy-100">Available balance</p>
-            <span className="grid size-9 place-items-center rounded-full bg-white text-navy-900">
+            <span className="grid size-9 place-items-center rounded-full bg-surface text-heading">
               <Wallet className="size-4" aria-hidden="true" />
             </span>
           </div>
@@ -115,11 +115,11 @@ export default function WalletPage() {
           <p className="mt-2 text-xs text-navy-100/80">Simulated balance · PKR</p>
         </div>
         <Card className="p-6">
-          <h3 className="font-bold text-navy-900">How paying works</h3>
+          <h3 className="font-bold text-heading">How paying works</h3>
           <ol className="mt-3 list-decimal space-y-1.5 pl-5 text-sm text-muted">
             <li>Request a booking. The provider accepts and confirms the final price.</li>
             <li>
-              Open the booking and press <b className="text-navy-900">Pay from wallet</b>.
+              Open the booking and press <b className="text-heading">Pay from wallet</b>.
             </li>
             <li>You get a receipt with a QR code. If the booking is cancelled later, the money comes back here automatically.</li>
           </ol>
@@ -130,7 +130,7 @@ export default function WalletPage() {
       </div>
 
       <Card>
-        <h3 className="px-5 pt-5 font-bold text-navy-900">Transactions</h3>
+        <h3 className="px-5 pt-5 font-bold text-heading">Transactions</h3>
         {tx.isError ? (
           <div className="p-5">
             <QueryError error={tx.error} onRetry={tx.refetch} />
@@ -145,7 +145,7 @@ export default function WalletPage() {
               const credit = t.direction === "credit";
               return (
                 <li key={t._id} className="flex items-center gap-4 px-5 py-3.5">
-                  <span className={cn("grid size-9 shrink-0 place-items-center rounded-full", credit ? "bg-emerald-100 text-emerald-700" : "bg-red-100 text-red-700")}>
+                  <span className={cn("grid size-9 shrink-0 place-items-center rounded-full", credit ? "bg-emerald-500/15 text-emerald-300" : "bg-red-500/15 text-red-300")}>
                     {credit ? <ArrowDownLeft className="size-4" aria-hidden="true" /> : <ArrowUpRight className="size-4" aria-hidden="true" />}
                   </span>
                   <div className="min-w-0 flex-1">
@@ -158,7 +158,7 @@ export default function WalletPage() {
                       {t.booking && (
                         <>
                           {" · "}
-                          <Link to={`/dashboard/bookings/${t.booking}`} className="font-semibold text-navy-800 hover:underline">
+                          <Link to={`/dashboard/bookings/${t.booking}`} className="font-semibold text-brand-400 hover:underline">
                             booking
                           </Link>
                         </>
@@ -166,7 +166,7 @@ export default function WalletPage() {
                     </p>
                   </div>
                   <div className="text-right">
-                    <p className={cn("font-extrabold", credit ? "text-emerald-700" : "text-navy-900")}>
+                    <p className={cn("font-extrabold", credit ? "text-emerald-300" : "text-heading")}>
                       {credit ? "+" : "−"}
                       {formatCurrency(t.amount)}
                     </p>

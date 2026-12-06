@@ -2,9 +2,9 @@ import { AlertCircle, CheckCircle2, Info } from "lucide-react";
 import { cn } from "../../lib/cn";
 
 const styles = {
-  error: { box: "border-red-200 bg-red-50 text-red-800", Icon: AlertCircle },
-  success: { box: "border-emerald-200 bg-emerald-50 text-emerald-800", Icon: CheckCircle2 },
-  info: { box: "border-navy-100 bg-navy-100/50 text-navy-900", Icon: Info },
+  error: { box: "border-red-500/30 bg-red-500/10 text-red-300", Icon: AlertCircle },
+  success: { box: "border-emerald-500/30 bg-emerald-500/10 text-emerald-300", Icon: CheckCircle2 },
+  info: { box: "border-brand-500/30 bg-brand-500/10 text-brand-400", Icon: Info },
 };
 
 export default function Alert({ type = "error", children, className }) {

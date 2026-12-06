@@ -95,15 +95,15 @@ export default function PaymentsAdminPage() {
               </thead>
               <tbody className="divide-y divide-mist-200">
                 {data.payments.map((p) => (
-                  <tr key={p._id} className={p.isFlaggedFraud ? "bg-red-50/60" : "hover:bg-mist-50"}>
-                    <td className="px-5 py-4 font-bold text-navy-900">{p.receiptNumber}</td>
+                  <tr key={p._id} className={p.isFlaggedFraud ? "bg-red-500/10" : "hover:bg-mist-50"}>
+                    <td className="px-5 py-4 font-bold text-heading">{p.receiptNumber}</td>
                     <td className="px-5 py-4 text-muted">{p.snapshot?.trackingNumber}</td>
                     <td className="px-5 py-4">
                       <p className="text-ink">{p.snapshot?.serviceName}</p>
                       <p className="text-xs text-muted">{p.snapshot?.category} · {p.snapshot?.area}</p>
                     </td>
                     <td className="px-5 py-4 text-muted">{p.method}</td>
-                    <td className="px-5 py-4 font-bold text-navy-900">{formatCurrency(p.amount)}</td>
+                    <td className="px-5 py-4 font-bold text-heading">{formatCurrency(p.amount)}</td>
                     <td className="px-5 py-4 text-muted">{formatDateTime(p.paidAt)}</td>
                     <td className="px-5 py-4">
                       <div className="flex flex-wrap gap-1">

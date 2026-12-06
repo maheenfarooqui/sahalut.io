@@ -10,23 +10,23 @@ export default function RevenueAreaChart({ data, title = "Revenue this year" }) 
           <AreaChart data={data} margin={{ top: 8, right: 4, left: -8, bottom: 0 }}>
             <defs>
               <linearGradient id="revFill" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#f7a21b" stopOpacity={0.85} />
-                <stop offset="100%" stopColor="#f7a21b" stopOpacity={0.05} />
+                <stop offset="0%" stopColor="#c8f53c" stopOpacity={0.85} />
+                <stop offset="100%" stopColor="#c8f53c" stopOpacity={0.05} />
               </linearGradient>
             </defs>
-            <CartesianGrid vertical={false} stroke="#e1e6ef" />
-            <XAxis dataKey="month" tickLine={false} axisLine={false} tick={{ fontSize: 11, fill: "#5f6f86" }} />
+            <CartesianGrid vertical={false} stroke="#26262b" />
+            <XAxis dataKey="month" tickLine={false} axisLine={false} tick={{ fontSize: 11, fill: "#9b9ba6" }} />
             <YAxis
               tickLine={false}
               axisLine={false}
-              tick={{ fontSize: 11, fill: "#5f6f86" }}
+              tick={{ fontSize: 11, fill: "#9b9ba6" }}
               tickFormatter={(v) => (v >= 1000 ? `${+(v / 1000).toFixed(1)}k` : v)}
             />
             <Tooltip
               formatter={(v) => [formatCurrency(v), "Revenue"]}
-              contentStyle={{ borderRadius: 8, border: "none", boxShadow: "0 8px 24px rgba(18,41,74,.18)" }}
+              contentStyle={{ background: "#141416", border: "1px solid #2e2e33", color: "#f7f7f8" }} labelStyle={{ color: "#f7f7f8" }} itemStyle={{ color: "#c8f53c" }}
             />
-            <Area type="monotone" dataKey="revenue" stroke="#1b3d66" strokeWidth={2.5} fill="url(#revFill)" />
+            <Area type="monotone" dataKey="revenue" stroke="#6b6b75" strokeWidth={2.5} fill="url(#revFill)" />
           </AreaChart>
         </ResponsiveContainer>
       </ChartFill>

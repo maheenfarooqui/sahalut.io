@@ -10,17 +10,17 @@ export default function CountBarChart({ title, data, valueLabel = "Bookings", hi
       <ChartFill minHeight={minHeight} role="img" aria-label={`${title}: ${data.map((d) => `${d.label} ${d.value}`).join(", ")}`}>
         <ResponsiveContainer width="100%" height="100%">
           <BarChart data={data} margin={{ top: 8, right: 4, left: -12, bottom: 0 }}>
-            <CartesianGrid vertical={false} stroke="#e1e6ef" />
-            <XAxis dataKey="label" tickLine={false} axisLine={false} interval={0} tick={{ fontSize: 10, fill: "#5f6f86" }} />
-            <YAxis allowDecimals={false} tickLine={false} axisLine={false} tick={{ fontSize: 11, fill: "#5f6f86" }} tickFormatter={(v) => (v >= 1000 ? `${+(v / 1000).toFixed(1)}k` : v)} />
+            <CartesianGrid vertical={false} stroke="#26262b" />
+            <XAxis dataKey="label" tickLine={false} axisLine={false} interval={0} tick={{ fontSize: 10, fill: "#9b9ba6" }} />
+            <YAxis allowDecimals={false} tickLine={false} axisLine={false} tick={{ fontSize: 11, fill: "#9b9ba6" }} tickFormatter={(v) => (v >= 1000 ? `${+(v / 1000).toFixed(1)}k` : v)} />
             <Tooltip
-              cursor={{ fill: "#f6f8fb" }}
+              cursor={{ fill: "#1e1e22" }}
               formatter={(v) => [formatNumber(v), valueLabel]}
-              contentStyle={{ borderRadius: 8, border: "none", boxShadow: "0 8px 24px rgba(18,41,74,.18)" }}
+              contentStyle={{ background: "#141416", border: "1px solid #2e2e33", color: "#f7f7f8" }} labelStyle={{ color: "#f7f7f8" }} itemStyle={{ color: "#c8f53c" }}
             />
             <Bar dataKey="value" radius={0} maxBarSize={36}>
               {data.map((d) => (
-                <Cell key={d.label} fill={highlightMax && d.value === max && max > 0 ? "#f7a21b" : "#1b3d66"} />
+                <Cell key={d.label} fill={highlightMax && d.value === max && max > 0 ? "#c8f53c" : "#6b6b75"} />
               ))}
             </Bar>
           </BarChart>

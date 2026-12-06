@@ -5,7 +5,7 @@ import { formatDate } from "../../lib/format";
 
 export default function RecentBookings({ title = "Recent bookings", bookings, role, empty }) {
   return (
-    <ChartCard title={title} action={<Link to="/dashboard/bookings" className="text-sm font-bold text-navy-800 hover:underline">See all</Link>}>
+    <ChartCard title={title} action={<Link to="/dashboard/bookings" className="text-sm font-bold text-brand-400 hover:underline">See all</Link>}>
       {bookings.length === 0 ? (
         <p className="py-6 text-center text-sm text-muted">{empty}</p>
       ) : (
@@ -14,7 +14,7 @@ export default function RecentBookings({ title = "Recent bookings", bookings, ro
             <li key={b._id}>
               <Link to={`/dashboard/bookings/${b._id}`} className="-mx-2 flex items-center justify-between gap-3 rounded-md px-2 py-3 hover:bg-mist-50">
                 <span className="min-w-0">
-                  <span className="block text-sm font-bold text-navy-900">
+                  <span className="block text-sm font-bold text-heading">
                     {b.trackingNumber} · {b.service?.name}
                   </span>
                   <span className="block truncate text-xs text-muted">

@@ -15,7 +15,7 @@ export default function BarList({ title, rows, money = false, action }) {
             <li key={r.label}>
               <div className="mb-1 flex justify-between gap-3 text-xs">
                 <span className="truncate font-semibold text-ink">{r.label}</span>
-                <span className="font-bold text-navy-900">{fmt(r.value)}</span>
+                <span className="font-bold text-heading">{fmt(r.value)}</span>
               </div>
               <div className="h-2 overflow-hidden rounded-full bg-mist-100">
                 <div className={`h-full rounded-full ${i === 0 ? "bg-brand-500" : "bg-navy-800"}`} style={{ width: `${(r.value / max) * 100}%` }} />

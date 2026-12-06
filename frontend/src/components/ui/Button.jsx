@@ -3,11 +3,11 @@ import { Loader2 } from "lucide-react";
 import { cn } from "../../lib/cn";
 
 const variants = {
-  primary: "bg-brand-500 text-navy-950 hover:bg-brand-600",
-  navy: "bg-navy-800 text-white hover:bg-navy-900",
-  light: "bg-white text-navy-900 hover:bg-mist-100",
-  outline: "border border-mist-300 bg-white text-ink hover:bg-mist-50",
-  ghost: "text-ink hover:bg-mist-200",
+  primary: "btn-shine bg-brand-500 text-black hover:bg-brand-400 hover:shadow-glow",
+  navy: "border border-mist-300 bg-navy-800 text-white hover:border-brand-500/60 hover:bg-mist-200",
+  light: "btn-shine bg-white text-black hover:bg-brand-400",
+  outline: "border border-mist-300 bg-transparent text-ink hover:border-brand-500 hover:text-brand-400",
+  ghost: "text-ink hover:bg-mist-200 hover:text-brand-400",
   danger: "bg-red-600 text-white hover:bg-red-700",
 };
 
@@ -29,7 +29,7 @@ export default function Button({
   ...props
 }) {
   const classes = cn(
-    "inline-flex items-center justify-center gap-2 rounded-md font-semibold transition-colors",
+    "inline-flex items-center justify-center gap-2 rounded-md font-semibold transition-all duration-300 active:scale-[0.97]",
     "disabled:cursor-not-allowed disabled:opacity-60",
     variants[variant],
     sizes[size],

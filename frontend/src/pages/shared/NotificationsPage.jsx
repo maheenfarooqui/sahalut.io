@@ -76,7 +76,7 @@ export default function NotificationsPage() {
                 <li key={n._id} className={cn("flex flex-wrap items-start gap-4 px-5 py-4", !n.read && "bg-brand-100/30")}>
                   <span className={cn("mt-2 size-2.5 shrink-0 rounded-full", n.read ? "bg-mist-300" : "bg-brand-500")} aria-hidden="true" />
                   <div className="min-w-0 flex-1">
-                    <p className="font-bold text-navy-900">
+                    <p className="font-bold text-heading">
                       {n.title} {!n.read && <span className="sr-only">(unread)</span>}
                     </p>
                     <p className="text-sm text-ink">{n.message}</p>

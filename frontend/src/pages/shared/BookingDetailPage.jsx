@@ -112,13 +112,13 @@ function PayCard({ booking }) {
           <CreditCard className="size-5" aria-hidden="true" />
         </span>
         <div>
-          <p className="font-extrabold text-navy-900">Pay {formatCurrency(booking.quotedPrice)}</p>
+          <p className="font-extrabold text-heading">Pay {formatCurrency(booking.quotedPrice)}</p>
           <p className="text-xs text-muted">The provider confirmed the price.</p>
         </div>
       </div>
       <p className="mt-3 flex items-center gap-1.5 text-sm text-muted">
         <Wallet className="size-4" aria-hidden="true" /> Wallet balance:{" "}
-        <b className="text-navy-900">{wallet.isPending ? "…" : formatCurrency(balance)}</b>
+        <b className="text-heading">{wallet.isPending ? "…" : formatCurrency(balance)}</b>
       </p>
       {pay.isError && <Alert className="mt-3">{getErrorMessage(pay.error, "Payment failed")}</Alert>}
       {short && (
@@ -151,7 +151,7 @@ function ReviewCard({ booking }) {
   if (done || already) {
     return (
       <Card className="p-5">
-        <p className="flex items-center gap-2 font-bold text-navy-900">
+        <p className="flex items-center gap-2 font-bold text-heading">
           <Star className="size-4 fill-brand-500 text-brand-500" aria-hidden="true" /> {already ? "You already reviewed this booking." : "Review submitted. Thank you!"}
         </p>
       </Card>
@@ -160,7 +160,7 @@ function ReviewCard({ booking }) {
 
   return (
     <Card className="p-5">
-      <h3 className="font-bold text-navy-900">Rate this service</h3>
+      <h3 className="font-bold text-heading">Rate this service</h3>
       <div className="mt-3 space-y-3">
         <StarInput value={rating} onChange={setRating} />
         <Textarea aria-label="Comment" rows={3} maxLength={500} value={comment} onChange={(e) => setComment(e.target.value)} placeholder="How was the service? (optional)" />
@@ -233,14 +233,14 @@ export default function BookingDetailPage() {
 
   return (
     <div>
-      <Link to="/dashboard/bookings" className="mb-4 inline-flex items-center gap-1.5 text-sm font-semibold text-muted hover:text-navy-900">
+      <Link to="/dashboard/bookings" className="mb-4 inline-flex items-center gap-1.5 text-sm font-semibold text-muted hover:text-heading">
         <ArrowLeft className="size-4" aria-hidden="true" /> Back to bookings
       </Link>
 
       <div className="mb-6 flex flex-wrap items-start justify-between gap-4">
         <div>
           <p className="text-sm font-semibold text-muted">Tracking number</p>
-          <h2 className="text-3xl font-extrabold tracking-tight text-navy-900">{b.trackingNumber}</h2>
+          <h2 className="text-3xl font-extrabold tracking-tight text-heading">{b.trackingNumber}</h2>
           <div className="mt-2 flex flex-wrap items-center gap-2">
             <Badge status={b.status} className="text-sm" />
             <Badge status={b.paymentStatus} />
@@ -265,7 +265,7 @@ export default function BookingDetailPage() {
               </Button>
             ))}
           {allowedNext.includes("Cancelled") && (
-            <Button variant="outline" className="text-red-700" onClick={() => onAction("Cancelled")}>
+            <Button variant="outline" className="text-red-300" onClick={() => onAction("Cancelled")}>
               {user.role === "provider" && b.status === "Requested" ? "Decline" : "Cancel"}
             </Button>
           )}
@@ -287,7 +287,7 @@ export default function BookingDetailPage() {
       <div className="grid gap-5 xl:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
         <div className="space-y-5">
           <Card className="p-5 sm:p-6">
-            <h3 className="font-bold text-navy-900">Booking details</h3>
+            <h3 className="font-bold text-heading">Booking details</h3>
             <dl className="mt-2 divide-y divide-mist-200">
               <Row label="Service">
                 {b.service.name} <span className="font-normal text-muted">({b.service.category})</span>
@@ -313,7 +313,7 @@ export default function BookingDetailPage() {
           </Card>
 
           <Card className="p-5 sm:p-6">
-            <h3 className="font-bold text-navy-900">Status history</h3>
+            <h3 className="font-bold text-heading">Status history</h3>
             <p className="mb-4 text-xs text-muted">Saved on the server and never editable. New steps are only added at the end.</p>
             <StatusTimeline history={b.statusHistory} />
           </Card>
@@ -324,9 +324,9 @@ export default function BookingDetailPage() {
           {isCustomer && b.status === "Completed" && <ReviewCard booking={b} />}
 
           <Card className="p-5 sm:p-6">
-            <h3 className="font-bold text-navy-900">Provider</h3>
+            <h3 className="font-bold text-heading">Provider</h3>
             <div className="mt-2 flex flex-wrap items-center gap-2">
-              <p className="text-lg font-extrabold text-navy-900">{b.providerProfile?.businessName}</p>
+              <p className="text-lg font-extrabold text-heading">{b.providerProfile?.businessName}</p>
               {b.providerProfile?.status === "verified" && <VerifiedBadge />}
             </div>
             <p className="text-sm text-muted">@{b.provider?.username}</p>
@@ -339,8 +339,8 @@ export default function BookingDetailPage() {
 
           {!isCustomer && (
             <Card className="p-5 sm:p-6">
-              <h3 className="font-bold text-navy-900">Customer</h3>
-              <p className="mt-2 text-lg font-extrabold text-navy-900">{b.customer?.username}</p>
+              <h3 className="font-bold text-heading">Customer</h3>
+              <p className="mt-2 text-lg font-extrabold text-heading">{b.customer?.username}</p>
               {b.customer?.email && <p className="text-sm text-muted">{b.customer.email}</p>}
               {b.customer?.phone && (
                 <p className="mt-2 flex items-center gap-1.5 text-sm text-ink">

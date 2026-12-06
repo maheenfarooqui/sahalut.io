@@ -35,7 +35,7 @@ function DayRow({ day, saved, onSave, saving }) {
   return (
     <div className="flex flex-col gap-3 border-b border-mist-200 py-4 last:border-0 lg:flex-row lg:items-center">
       <div className="w-48 shrink-0">
-        <p className="font-bold text-navy-900">{dayLabel(day)}</p>
+        <p className="font-bold text-heading">{dayLabel(day)}</p>
         <p className="text-xs text-muted">{current.length ? `${current.length} slots open` : "Day off"}</p>
       </div>
       <div className="flex flex-1 flex-wrap gap-1.5">
@@ -55,7 +55,7 @@ function DayRow({ day, saved, onSave, saving }) {
                   ? "cursor-not-allowed border-brand-500 bg-brand-100 text-brand-700"
                   : on
                     ? "border-navy-800 bg-navy-800 text-white"
-                    : "border-mist-300 bg-white text-muted hover:border-navy-700/40"
+                    : "border-mist-300 bg-surface text-muted hover:border-navy-700/40"
               )}
             >
               {s}

@@ -37,9 +37,9 @@ export default function TrackPage() {
   return (
     <>
       <Navbar />
-      <main className="min-h-[70vh] bg-gradient-to-b from-mist-200 to-mist-100 py-12">
+      <main className="min-h-[70vh] bg-gradient-to-b from-black to-mist-100 py-12">
         <div className="mx-auto max-w-3xl px-4 sm:px-6">
-          <h1 className="text-3xl font-extrabold tracking-tight text-navy-900 sm:text-4xl">Track a booking</h1>
+          <h1 className="text-3xl font-extrabold tracking-tight text-heading sm:text-4xl">Track a booking</h1>
           <p className="mt-2 text-muted">Enter the tracking number from your receipt, or scan its QR code.</p>
 
           <form onSubmit={submit} className="mt-6 flex gap-2">
@@ -58,7 +58,7 @@ export default function TrackPage() {
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div>
                       <p className="text-sm text-muted">Tracking number</p>
-                      <p className="text-2xl font-extrabold text-navy-900">{data.trackingNumber}</p>
+                      <p className="text-2xl font-extrabold text-heading">{data.trackingNumber}</p>
                     </div>
                     <Badge status={data.status} className="text-sm" />
                   </div>

@@ -1,13 +1,13 @@
 import { cn } from "../../lib/cn";
 
 const tones = {
-  navy: "bg-navy-100 text-navy-900",
-  orange: "bg-brand-100 text-brand-700",
-  green: "bg-emerald-100 text-emerald-800",
-  red: "bg-red-100 text-red-700",
-  grey: "bg-mist-200 text-muted",
-  sky: "bg-sky-100 text-sky-800",
-  violet: "bg-violet-100 text-violet-800",
+  navy: "bg-white/10 text-heading ring-1 ring-white/15",
+  orange: "bg-brand-500/15 text-brand-400 ring-1 ring-brand-500/30",
+  green: "bg-emerald-500/15 text-emerald-300 ring-1 ring-emerald-500/30",
+  red: "bg-red-500/15 text-red-300 ring-1 ring-red-500/30",
+  grey: "bg-mist-200 text-muted ring-1 ring-white/10",
+  sky: "bg-sky-500/15 text-sky-300 ring-1 ring-sky-500/30",
+  violet: "bg-violet-500/15 text-violet-300 ring-1 ring-violet-500/30",
 };
 
 // Booking / provider / payment status ke colors

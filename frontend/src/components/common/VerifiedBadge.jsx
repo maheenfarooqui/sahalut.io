@@ -5,7 +5,7 @@ import { cn } from "../../lib/cn";
 export default function VerifiedBadge({ className }) {
   return (
     <span
-      className={cn("inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-bold text-emerald-800", className)}
+      className={cn("inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-2 py-0.5 text-xs font-bold text-emerald-300", className)}
       title="Documents checked by Sahulat admin"
     >
       <BadgeCheck className="size-3.5" aria-hidden="true" />

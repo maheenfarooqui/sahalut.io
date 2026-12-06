@@ -59,7 +59,7 @@ function ReviewModal({ id, onClose }) {
           {err && <Alert>{getErrorMessage(err)}</Alert>}
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
-              <p className="text-xl font-extrabold text-navy-900">{p.businessName}</p>
+              <p className="text-xl font-extrabold text-heading">{p.businessName}</p>
               <p className="text-sm text-muted">
                 {p.user?.username} · {p.user?.email} {p.user?.phone && `· ${p.user.phone}`}
               </p>
@@ -75,7 +75,7 @@ function ReviewModal({ id, onClose }) {
           </dl>
 
           <div>
-            <p className="mb-2 text-sm font-bold text-navy-900">Documents (admin only)</p>
+            <p className="mb-2 text-sm font-bold text-heading">Documents (admin only)</p>
             {p.documents.length === 0 ? (
               <p className="text-sm text-muted">No documents (imported from the data pack).</p>
             ) : (
@@ -85,11 +85,11 @@ function ReviewModal({ id, onClose }) {
                     {d.mimeType?.startsWith("image/") ? (
                       <img src={d.url} alt={DOC_LABEL[d.type]} className="h-28 w-full bg-mist-100 object-cover" />
                     ) : (
-                      <span className="grid h-28 place-items-center bg-mist-100 text-navy-700">
+                      <span className="grid h-28 place-items-center bg-mist-100 text-brand-400">
                         <FileText className="size-8" aria-hidden="true" />
                       </span>
                     )}
-                    <span className="flex items-center justify-between gap-1 px-2 py-1.5 text-xs font-bold text-navy-900">
+                    <span className="flex items-center justify-between gap-1 px-2 py-1.5 text-xs font-bold text-heading">
                       {DOC_LABEL[d.type] || d.type} <ExternalLink className="size-3" aria-hidden="true" />
                     </span>
                   </a>
@@ -100,7 +100,7 @@ function ReviewModal({ id, onClose }) {
 
           {p.reviewHistory?.length > 0 && (
             <div>
-              <p className="mb-2 text-sm font-bold text-navy-900">History</p>
+              <p className="mb-2 text-sm font-bold text-heading">History</p>
               <ul className="space-y-1 text-xs text-muted">
                 {p.reviewHistory.map((h, i) => (
                   <li key={i}>
@@ -125,7 +125,7 @@ function ReviewModal({ id, onClose }) {
                   </Button>
                 </>
               ) : (
-                <Button variant="outline" className="text-red-700" onClick={() => setRejecting(true)}>
+                <Button variant="outline" className="text-red-300" onClick={() => setRejecting(true)}>
                   {p.status === "verified" ? "Remove badge" : "Reject"}
                 </Button>
               ))}
@@ -169,7 +169,7 @@ export default function ProvidersAdminPage() {
               onClick={() => { setStatus(t.value); setPage(1); }}
               className={cn(
                 "rounded-full px-4 py-2 text-sm font-bold",
-                status === t.value ? "bg-navy-800 text-white" : "bg-white text-navy-900 shadow-card hover:bg-mist-100"
+                status === t.value ? "bg-navy-800 text-white" : "bg-surface text-heading shadow-card hover:bg-mist-100"
               )}
             >
               {t.label}
@@ -204,7 +204,7 @@ export default function ProvidersAdminPage() {
                 {data.applications.map((a) => (
                   <tr key={a._id} className="hover:bg-mist-50">
                     <td className="px-5 py-4">
-                      <p className="font-bold text-navy-900">{a.businessName}</p>
+                      <p className="font-bold text-heading">{a.businessName}</p>
                       <p className="text-xs text-muted">{a.user?.email}</p>
                     </td>
                     <td className="px-5 py-4 text-muted">{a.services.map((c) => getService(c)?.name || c).join(", ")}</td>

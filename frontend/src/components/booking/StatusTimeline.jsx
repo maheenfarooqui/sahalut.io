@@ -31,7 +31,7 @@ export function StatusSteps({ status, history = [] }) {
               </span>
               <span className={cn("h-0.5 flex-1", i === FLOW.length - 1 ? "invisible" : isDone(i + 1) ? "bg-brand-500" : "bg-mist-300")} />
             </div>
-            <span className={cn("mt-2 text-[11px] font-bold leading-tight sm:text-xs", done ? "text-navy-900" : "text-muted")}>{s}</span>
+            <span className={cn("mt-2 text-[11px] font-bold leading-tight sm:text-xs", done ? "text-heading" : "text-muted")}>{s}</span>
           </li>
         );
       })}
@@ -48,13 +48,13 @@ export default function StatusTimeline({ history = [] }) {
           <li key={`${h.status}-${h.at}-${i}`} className="relative">
             <span
               className={cn(
-                "absolute -left-[35px] top-0.5 grid size-5 place-items-center rounded-full ring-4 ring-white",
-                cancelled ? "bg-red-600 text-white" : i === history.length - 1 ? "bg-brand-500 text-navy-950" : "bg-navy-800 text-white"
+                "absolute -left-[35px] top-0.5 grid size-5 place-items-center rounded-full ring-4 ring-surface",
+                cancelled ? "bg-red-600 text-white" : i === history.length - 1 ? "bg-brand-500 text-black" : "bg-navy-800 text-white"
               )}
             >
               {cancelled ? <X className="size-3" aria-hidden="true" /> : <Check className="size-3" aria-hidden="true" />}
             </span>
-            <p className="font-bold text-navy-900">{h.status}</p>
+            <p className="font-bold text-heading">{h.status}</p>
             <p className="text-xs text-muted">
               {formatDateTime(h.at)}
               {h.byRole && <> · by {h.by?.username ? `${h.by.username} (${h.byRole})` : h.byRole}</>}

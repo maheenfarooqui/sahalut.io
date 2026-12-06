@@ -11,7 +11,7 @@ const points = [
 export default function AuthLayout({ title, subtitle, children }) {
   return (
     <div className="grid min-h-screen lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
-      <aside className="relative top-0 hidden h-screen flex-col justify-between overflow-hidden bg-gradient-to-br from-navy-800 to-navy-950 p-12 text-white lg:sticky lg:flex">
+      <aside className="relative top-0 hidden h-screen flex-col justify-between overflow-hidden bg-gradient-to-br from-brand-500/20 via-navy-800 to-black p-12 text-white border-r border-white/10 lg:sticky lg:flex">
         <Logo light />
 
         <div>
@@ -21,7 +21,7 @@ export default function AuthLayout({ title, subtitle, children }) {
           <ul className="mt-8 space-y-4">
             {points.map((p) => (
               <li key={p} className="flex items-start gap-3 text-navy-100">
-                <span className="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full bg-brand-500 text-navy-950">
+                <span className="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full bg-brand-500 text-black">
                   <Check className="size-3.5" strokeWidth={3} aria-hidden="true" />
                 </span>
                 {p}
@@ -32,12 +32,12 @@ export default function AuthLayout({ title, subtitle, children }) {
 
         <p className="text-sm text-navy-100/70">FemHack 2026 · Sahulat platform demo.</p>
 
-        <div aria-hidden="true" className="pointer-events-none absolute -bottom-24 -right-24 size-80 rounded-full border-[36px] border-brand-500/90" />
+        <div aria-hidden="true" className="pointer-events-none absolute -bottom-24 -right-24 size-80 animate-[spin_18s_linear_infinite] rounded-full border-[36px] border-brand-500/80 shadow-[0_0_80px_rgb(200_245_60/0.3)]" />
       </aside>
 
-      <main className="flex flex-col bg-white">
+      <main className="flex flex-col bg-surface">
         <div className="flex items-center justify-between px-6 pt-6 sm:px-10">
-          <Link to="/" className="inline-flex items-center gap-1.5 text-sm font-semibold text-muted hover:text-navy-900">
+          <Link to="/" className="inline-flex items-center gap-1.5 text-sm font-semibold text-muted hover:text-heading">
             <ArrowLeft className="size-4" aria-hidden="true" />
             Back to website
           </Link>
@@ -45,7 +45,7 @@ export default function AuthLayout({ title, subtitle, children }) {
         </div>
 
         <div className="mx-auto flex w-full max-w-lg flex-1 flex-col justify-center px-6 py-10 sm:px-0">
-          <h1 className="text-3xl font-extrabold tracking-tight text-navy-900">{title}</h1>
+          <h1 className="text-3xl font-extrabold tracking-tight text-heading">{title}</h1>
           <p className="mt-2 text-muted">{subtitle}</p>
           <div className="mt-8">{children}</div>
         </div>

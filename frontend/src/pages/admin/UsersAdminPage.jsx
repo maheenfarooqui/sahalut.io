@@ -87,7 +87,7 @@ export default function UsersAdminPage() {
                 {data.users.map((u) => (
                   <tr key={u._id} className="hover:bg-mist-50">
                     <td className="px-5 py-4">
-                      <p className="font-bold text-navy-900">{u.fullName || u.username}</p>
+                      <p className="font-bold text-heading">{u.fullName || u.username}</p>
                       <p className="text-xs text-muted">{u.email}</p>
                     </td>
                     <td className="px-5 py-4"><Badge status={u.role} /></td>

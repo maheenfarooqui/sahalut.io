@@ -20,13 +20,13 @@ export default function PasswordChecklist({ value = "" }) {
             <span key={r.id} className={cn("h-1.5 flex-1 rounded-full", i < score ? barColors[level] : "bg-mist-200")} />
           ))}
         </div>
-        <span className="w-16 text-right text-xs font-bold text-navy-900" aria-live="polite">
+        <span className="w-16 text-right text-xs font-bold text-heading" aria-live="polite">
           {labels[level]}
         </span>
       </div>
       <ul className="mt-3 grid gap-1.5 sm:grid-cols-2">
         {results.map((r) => (
-          <li key={r.id} className={cn("flex items-center gap-2 text-xs", r.ok ? "text-emerald-700" : "text-muted")}>
+          <li key={r.id} className={cn("flex items-center gap-2 text-xs", r.ok ? "text-emerald-300" : "text-muted")}>
             {r.ok ? <Check className="size-3.5" aria-hidden="true" /> : <Circle className="size-3.5" aria-hidden="true" />}
             {r.label}
             <span className="sr-only">{r.ok ? "(done)" : "(missing)"}</span>

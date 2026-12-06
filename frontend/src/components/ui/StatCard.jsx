@@ -6,7 +6,7 @@ export default function StatCard({ label, value, icon: Icon, highlight = false }
     <div
       className={cn(
         "rounded-lg p-5",
-        highlight ? "bg-gradient-to-br from-navy-800 to-navy-950 text-white shadow-lift" : "bg-white text-ink shadow-card"
+        highlight ? "bg-gradient-to-br from-brand-500/25 via-navy-800 to-navy-950 text-white shadow-lift ring-1 ring-brand-500/30" : "glow-hover bg-surface text-ink shadow-card"
       )}
     >
       <div className="flex items-start justify-between gap-3">
@@ -15,7 +15,7 @@ export default function StatCard({ label, value, icon: Icon, highlight = false }
           <span
             className={cn(
               "grid size-8 place-items-center rounded-full",
-              highlight ? "bg-white text-navy-900" : "bg-brand-100 text-brand-700"
+              highlight ? "bg-brand-500 text-black" : "bg-brand-500/15 text-brand-400"
             )}
           >
             <Icon className="size-4" aria-hidden="true" />

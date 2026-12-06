@@ -5,8 +5,9 @@ import { cn } from "../../lib/cn";
 // Logo sirf naam hai (Playfair Display), koi box ya icon nahi
 export function Wordmark({ light = false, className }) {
   return (
-    <span className={cn("font-display text-2xl font-extrabold italic tracking-tight", light ? "text-white" : "text-navy-900", className)}>
+    <span className={cn("font-display text-2xl font-extrabold italic tracking-tight", light ? "text-white" : "text-heading", className)}>
       {site.name}
+      <span className="not-italic text-brand-500">.</span>
     </span>
   );
 }

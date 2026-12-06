@@ -30,10 +30,10 @@ export default function Modal({ open, onClose, title, children, className }) {
         aria-modal="true"
         aria-labelledby={titleId}
         onMouseDown={(e) => e.stopPropagation()}
-        className={cn("w-full max-w-lg rounded-lg bg-white p-6 shadow-lift focus:outline-none", className)}
+        className={cn("w-full max-w-lg rounded-lg bg-surface p-6 shadow-lift focus:outline-none", className)}
       >
         <div className="mb-5 flex items-start justify-between gap-4">
-          <h2 id={titleId} className="text-xl font-extrabold text-navy-900">
+          <h2 id={titleId} className="text-xl font-extrabold text-heading">
             {title}
           </h2>
           <button

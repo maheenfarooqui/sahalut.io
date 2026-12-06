@@ -62,7 +62,7 @@ export default function AdminOverview() {
     <div className="space-y-5">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h2 className="text-2xl font-extrabold tracking-tight text-navy-900">Marketplace overview</h2>
+          <h2 className="text-2xl font-extrabold tracking-tight text-heading">Marketplace overview</h2>
           <p className="mt-1 text-sm text-muted">Live numbers from MongoDB. Revenue is simulated (sum of succeeded payments).</p>
         </div>
         {exportButtons}
@@ -135,7 +135,7 @@ export default function AdminOverview() {
             </ChartCard>
             <BarList title="Revenue by payment method" money rows={data.revenue.byMethod.map((r) => ({ label: r.label, value: r.revenue }))} />
             <Card className="p-5">
-              <h2 className="text-base font-bold text-navy-900">Users and providers</h2>
+              <h2 className="text-base font-bold text-heading">Users and providers</h2>
               <dl className="mt-3 divide-y divide-mist-200 text-sm">
                 <div className="flex justify-between py-2"><dt className="text-muted">Customers</dt><dd className="font-bold">{formatNumber(data.users.customers)}</dd></div>
                 {["verified", "pending", "rejected"].map((s) => (
@@ -145,7 +145,7 @@ export default function AdminOverview() {
                   </div>
                 ))}
                 <div className="flex justify-between py-2"><dt className="text-muted">Refunded</dt><dd className="font-bold">{formatCurrency(data.revenue.refunded.amount)} ({data.revenue.refunded.count})</dd></div>
-                <div className="flex justify-between py-2"><dt className="text-muted">Fraud-flagged amount</dt><dd className="font-bold text-red-700">{formatCurrency(data.revenue.flaggedFraud.amount)}</dd></div>
+                <div className="flex justify-between py-2"><dt className="text-muted">Fraud-flagged amount</dt><dd className="font-bold text-red-300">{formatCurrency(data.revenue.flaggedFraud.amount)}</dd></div>
               </dl>
               <Button to="/dashboard/admin/providers" size="sm" variant="navy" className="mt-4 w-full">
                 <BadgeCheck className="size-4" aria-hidden="true" /> Review pending providers

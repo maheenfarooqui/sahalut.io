@@ -4,7 +4,7 @@ import { site } from "../../config/site";
 
 export default function Footer() {
   return (
-    <footer className="bg-navy-950 text-navy-100">
+    <footer className="border-t border-white/10 bg-black text-navy-100">
       <div className="mx-auto flex max-w-6xl flex-col gap-8 px-4 py-12 sm:px-6 md:flex-row md:items-start md:justify-between">
         <div className="max-w-xs">
           <Logo light />
@@ -14,17 +14,17 @@ export default function Footer() {
           <div>
             <h3 className="font-bold text-white">Sahulat</h3>
             <ul className="mt-3 space-y-2">
-              <li><Link to="/#features" className="hover:text-white">Features</Link></li>
-              <li><Link to="/#how-it-works" className="hover:text-white">How it works</Link></li>
-              <li><Link to="/track" className="hover:text-white">Track a booking</Link></li>
+              <li><Link to="/#features" className="transition-colors hover:text-brand-400">Features</Link></li>
+              <li><Link to="/#how-it-works" className="transition-colors hover:text-brand-400">How it works</Link></li>
+              <li><Link to="/track" className="transition-colors hover:text-brand-400">Track a booking</Link></li>
             </ul>
           </div>
           <div>
             <h3 className="font-bold text-white">Account</h3>
             <ul className="mt-3 space-y-2">
-              <li><Link to="/login" className="hover:text-white">Log in</Link></li>
-              <li><Link to="/signup" className="hover:text-white">Sign up</Link></li>
-              <li><a href={`mailto:${site.email}`} className="hover:text-white">{site.email}</a></li>
+              <li><Link to="/login" className="transition-colors hover:text-brand-400">Log in</Link></li>
+              <li><Link to="/signup" className="transition-colors hover:text-brand-400">Sign up</Link></li>
+              <li><a href={`mailto:${site.email}`} className="transition-colors hover:text-brand-400">{site.email}</a></li>
             </ul>
           </div>
         </div>

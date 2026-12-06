@@ -10,7 +10,7 @@ export default function Stars({ value = 0, count, size = "sm", className }) {
           <Star key={i} className={cn(px, i <= Math.round(value) ? "fill-brand-500 text-brand-500" : "text-mist-300")} />
         ))}
       </span>
-      <span className="text-xs font-bold text-navy-900">{Number(value).toFixed(1)}</span>
+      <span className="text-xs font-bold text-heading">{Number(value).toFixed(1)}</span>
       {count !== undefined && <span className="text-xs text-muted">({count})</span>}
     </span>
   );

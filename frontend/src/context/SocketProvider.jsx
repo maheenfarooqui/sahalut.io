@@ -40,7 +40,7 @@ export default function SocketProvider({ children }) {
         toast(
           (t) => (
             <button type="button" onClick={() => toast.dismiss(t.id)} className="text-left">
-              <span className="block font-bold text-navy-900">{notification.title}</span>
+              <span className="block font-bold text-heading">{notification.title}</span>
               <span className="block text-sm font-medium text-muted">{notification.message}</span>
             </button>
           ),

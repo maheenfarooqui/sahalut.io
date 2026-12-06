@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { motion } from "framer-motion";
 import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import {
   BadgeCheck,
@@ -56,11 +57,11 @@ function SidebarContent({ onNavigate }) {
   return (
     <div className="flex h-full flex-col px-5 py-7 text-white">
       <div className="flex flex-col items-center text-center">
-        <div className="grid size-24 place-items-center overflow-hidden rounded-full bg-navy-950 ring-4 ring-navy-700/60">
+        <div className="grid size-24 place-items-center overflow-hidden rounded-full bg-navy-950 ring-4 ring-brand-500/40 shadow-[0_0_40px_rgb(200_245_60/0.25)]">
           {user.avatar ? (
             <img src={user.avatar} alt="" referrerPolicy="no-referrer" className="size-full object-cover" />
           ) : (
-            <span className="grid size-16 place-items-center rounded-full bg-white text-navy-800">
+            <span className="grid size-16 place-items-center rounded-full bg-surface text-brand-400">
               <User className="size-9" aria-hidden="true" />
             </span>
           )}
@@ -82,8 +83,8 @@ function SidebarContent({ onNavigate }) {
                 onClick={onNavigate}
                 className={({ isActive }) =>
                   cn(
-                    "flex items-center gap-4 px-3 py-3.5 text-[15px] font-semibold transition-colors",
-                    isActive ? "bg-white/10 text-brand-500" : "text-navy-100 hover:bg-white/5 hover:text-white"
+                    "flex items-center gap-4 border-l-2 px-3 py-3.5 text-[15px] font-semibold transition-all duration-300",
+                    isActive ? "border-brand-500 bg-brand-500/10 text-brand-400" : "border-transparent text-navy-100 hover:translate-x-1 hover:bg-white/5 hover:text-white"
                   )
                 }
               >
@@ -113,7 +114,7 @@ function LiveDot() {
     <span
       className={cn(
         "hidden items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-bold sm:inline-flex",
-        connected ? "bg-emerald-100 text-emerald-800" : "bg-mist-200 text-muted"
+        connected ? "bg-emerald-500/15 text-emerald-300" : "bg-mist-200 text-muted"
       )}
       title={connected ? "Live updates are on (Socket.IO connected)" : "Live updates are off. Data still loads normally."}
     >
@@ -139,10 +140,10 @@ export default function DashboardLayout() {
   }, [drawerOpen]);
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-mist-300/70 to-mist-100 lg:p-6">
-      <div className="mx-auto flex min-h-screen max-w-[1440px] overflow-hidden bg-mist-50 shadow-lift lg:min-h-[calc(100vh-3rem)] lg:rounded-xl">
+    <div className="min-h-screen bg-black lg:p-6">
+      <div className="mx-auto flex min-h-screen max-w-[1440px] overflow-hidden bg-mist-50 shadow-lift ring-1 ring-white/10 lg:min-h-[calc(100vh-3rem)] lg:rounded-xl">
         {/* Desktop sidebar */}
-        <aside className="hidden w-72 shrink-0 bg-navy-800 lg:block print:hidden">
+        <aside className="hidden w-72 shrink-0 border-r border-white/10 bg-navy-800 lg:block print:hidden">
           <div className="sticky top-0 h-screen max-h-[calc(100vh-3rem)] overflow-y-auto">
             <SidebarContent />
           </div>
@@ -151,7 +152,7 @@ export default function DashboardLayout() {
         {/* Mobile drawer */}
         {drawerOpen && (
           <div className="fixed inset-0 z-50 lg:hidden">
-            <div className="absolute inset-0 bg-navy-950/60" onClick={() => setDrawerOpen(false)} />
+            <div className="absolute inset-0 bg-black/70 backdrop-blur-sm" onClick={() => setDrawerOpen(false)} />
             <aside className="absolute inset-y-0 left-0 w-72 max-w-[85%] overflow-y-auto bg-navy-800" aria-label="Menu">
               <button
                 type="button"
@@ -167,14 +168,14 @@ export default function DashboardLayout() {
         )}
 
         <div className="flex min-w-0 flex-1 flex-col">
-          <header className="flex items-center justify-between gap-4 border-b border-mist-200 bg-white/60 px-5 py-4 sm:px-8 print:hidden">
+          <header className="flex items-center justify-between gap-4 border-b border-mist-200 bg-surface/60 px-5 py-4 sm:px-8 print:hidden">
             <div className="flex items-center gap-3">
               <Logo className="lg:hidden" />
-              <h1 className="text-xl font-bold text-navy-900">Dashboard {titles[user.role]}</h1>
+              <h1 className="text-xl font-bold text-heading">Dashboard {titles[user.role]}</h1>
             </div>
             <div className="flex items-center gap-2 sm:gap-3">
               <LiveDot />
-              <Link to="/" className="hidden text-sm font-semibold text-muted hover:text-navy-900 md:block">
+              <Link to="/" className="hidden text-sm font-semibold text-muted hover:text-heading md:block">
                 View website
               </Link>
               <NotificationBell />
@@ -182,7 +183,7 @@ export default function DashboardLayout() {
                 type="button"
                 onClick={() => setDrawerOpen(true)}
                 aria-label="Open menu"
-                className="grid size-10 place-items-center rounded-md text-navy-900 hover:bg-mist-200 lg:hidden"
+                className="grid size-10 place-items-center rounded-md text-heading hover:bg-mist-200 lg:hidden"
               >
                 <Menu className="size-6" aria-hidden="true" />
               </button>
@@ -190,7 +191,15 @@ export default function DashboardLayout() {
           </header>
 
           <main className="flex-1 p-5 sm:p-8">
-            <Outlet />
+            {/* Page badalne par halka fade + slide */}
+            <motion.div
+              key={location.pathname}
+              initial={{ opacity: 0, y: 14 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+            >
+              <Outlet />
+            </motion.div>
           </main>
         </div>
       </div>

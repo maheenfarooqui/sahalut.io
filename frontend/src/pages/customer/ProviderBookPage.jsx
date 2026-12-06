@@ -73,7 +73,7 @@ function SlotPicker({ providerId, value, onChange }) {
           )}
           {days.map((d) => (
             <div key={d.date} className="flex flex-col gap-2 sm:flex-row sm:items-start">
-              <p className="w-28 shrink-0 pt-1.5 text-sm font-bold text-navy-900">{dayLabel(d.date)}</p>
+              <p className="w-28 shrink-0 pt-1.5 text-sm font-bold text-heading">{dayLabel(d.date)}</p>
               <div className="flex flex-wrap gap-1.5">
                 {d.slots.length === 0 && <span className="pt-1.5 text-xs text-muted">Day off</span>}
                 {d.slots.map(({ slot, booked }) => {
@@ -93,7 +93,7 @@ function SlotPicker({ providerId, value, onChange }) {
                           ? "border-navy-800 bg-navy-800 text-white"
                           : disabled
                             ? "cursor-not-allowed border-mist-200 bg-mist-100 text-muted line-through"
-                            : "border-mist-300 bg-white text-navy-900 hover:border-brand-500"
+                            : "border-mist-300 bg-surface text-heading hover:border-brand-500"
                       )}
                     >
                       {slot}
@@ -157,7 +157,7 @@ export default function ProviderBookPage() {
 
   return (
     <div>
-      <Link to="/dashboard/services" className="mb-4 inline-flex items-center gap-1.5 text-sm font-semibold text-muted hover:text-navy-900">
+      <Link to="/dashboard/services" className="mb-4 inline-flex items-center gap-1.5 text-sm font-semibold text-muted hover:text-heading">
         <ArrowLeft className="size-4" aria-hidden="true" /> All providers
       </Link>
 
@@ -177,7 +177,7 @@ export default function ProviderBookPage() {
             <div className="space-y-4 p-6 text-sm">
               {p.bio && <p className="leading-relaxed text-ink">{p.bio}</p>}
               <div>
-                <p className="mb-1.5 font-bold text-navy-900">Services and price range</p>
+                <p className="mb-1.5 font-bold text-heading">Services and price range</p>
                 <ul className="divide-y divide-mist-200">
                   {p.services.map((c) => {
                     const s = getService(c);
@@ -199,7 +199,7 @@ export default function ProviderBookPage() {
           </Card>
 
           <Card className="p-6">
-            <h3 className="font-bold text-navy-900">Customer reviews</h3>
+            <h3 className="font-bold text-heading">Customer reviews</h3>
             {reviews.isPending ? (
               <Skeleton className="mt-3 h-24" />
             ) : reviews.isError ? (
@@ -212,7 +212,7 @@ export default function ProviderBookPage() {
                     const total = reviews.data.provider.ratingCount || 1;
                     return (
                       <div key={r} className="flex items-center gap-2 text-xs">
-                        <span className="w-6 font-bold text-navy-900">{r}★</span>
+                        <span className="w-6 font-bold text-heading">{r}★</span>
                         <span className="h-2 flex-1 overflow-hidden rounded-full bg-mist-200">
                           <span className="block h-full rounded-full bg-brand-500" style={{ width: `${(count / total) * 100}%` }} />
                         </span>
@@ -240,7 +240,7 @@ export default function ProviderBookPage() {
         </div>
 
         <Card className="p-6">
-          <h3 className="flex items-center gap-2 text-lg font-extrabold text-navy-900">
+          <h3 className="flex items-center gap-2 text-lg font-extrabold text-heading">
             <CalendarDays className="size-5 text-brand-600" aria-hidden="true" /> Request a booking
           </h3>
           <form onSubmit={handleSubmit(onSubmit)} noValidate className="mt-5 space-y-5">
@@ -278,7 +278,7 @@ export default function ProviderBookPage() {
               <p className="text-sm">
                 {pick.date ? (
                   <>
-                    <b className="text-navy-900">{dayLabel(pick.date)}</b> at <b className="text-navy-900">{pick.slot}</b>
+                    <b className="text-heading">{dayLabel(pick.date)}</b> at <b className="text-heading">{pick.slot}</b>
                   </>
                 ) : (
                   <span className="text-muted">No slot selected yet</span>

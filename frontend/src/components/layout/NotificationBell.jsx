@@ -68,25 +68,25 @@ export default function NotificationBell() {
         onClick={() => setOpen((o) => !o)}
         aria-label={`Notifications, ${unreadCount} unread`}
         aria-expanded={open}
-        className="relative grid size-10 place-items-center rounded-md text-navy-900 hover:bg-mist-200"
+        className="relative grid size-10 place-items-center rounded-md text-heading hover:bg-mist-200"
       >
         <Bell className="size-5" aria-hidden="true" />
         {unreadCount > 0 && (
-          <span className="absolute -right-0.5 -top-0.5 grid min-w-5 place-items-center rounded-full bg-brand-500 px-1 text-[11px] font-extrabold text-navy-950">
+          <span className="absolute -right-0.5 -top-0.5 grid min-w-5 place-items-center rounded-full bg-brand-500 px-1 text-[11px] font-extrabold text-black">
             {unreadCount > 99 ? "99+" : unreadCount}
           </span>
         )}
       </button>
 
       {open && (
-        <div className="absolute right-0 z-50 mt-2 w-[min(22rem,calc(100vw-2rem))] overflow-hidden rounded-lg bg-white shadow-lift ring-1 ring-navy-900/10">
+        <div className="absolute right-0 z-50 mt-2 w-[min(22rem,calc(100vw-2rem))] overflow-hidden rounded-lg bg-surface shadow-lift ring-1 ring-white/10">
           <div className="flex items-center justify-between border-b border-mist-200 px-4 py-3">
-            <p className="font-bold text-navy-900">Notifications</p>
+            <p className="font-bold text-heading">Notifications</p>
             <button
               type="button"
               onClick={() => readAll.mutate()}
               disabled={!unreadCount || readAll.isPending}
-              className="inline-flex items-center gap-1 text-xs font-bold text-navy-700 hover:underline disabled:opacity-50"
+              className="inline-flex items-center gap-1 text-xs font-bold text-brand-400 hover:underline disabled:opacity-50"
             >
               <CheckCheck className="size-3.5" aria-hidden="true" /> Mark all read
             </button>
@@ -109,7 +109,7 @@ export default function NotificationBell() {
                     >
                       <span className={cn("mt-1.5 size-2 shrink-0 rounded-full", n.read ? "bg-transparent" : "bg-brand-500")} />
                       <span className="min-w-0">
-                        <span className="block text-sm font-bold text-navy-900">{n.title}</span>
+                        <span className="block text-sm font-bold text-heading">{n.title}</span>
                         <span className="line-clamp-2 block text-xs text-muted">{n.message}</span>
                         <span className="mt-0.5 block text-[11px] text-muted/80">{timeAgo(n.createdAt)}</span>
                       </span>
@@ -122,7 +122,7 @@ export default function NotificationBell() {
           <Link
             to="/dashboard/notifications"
             onClick={() => setOpen(false)}
-            className="block border-t border-mist-200 px-4 py-2.5 text-center text-sm font-bold text-navy-800 hover:bg-mist-50"
+            className="block border-t border-mist-200 px-4 py-2.5 text-center text-sm font-bold text-brand-400 hover:bg-mist-50"
           >
             See all notifications
           </Link>

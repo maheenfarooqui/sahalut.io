@@ -38,7 +38,7 @@ export default function ReceiptPage() {
   return (
     <div className="mx-auto max-w-2xl">
       <div className="mb-4 flex items-center justify-between gap-3 print:hidden">
-        <Link to={`/dashboard/bookings/${id}`} className="inline-flex items-center gap-1.5 text-sm font-semibold text-muted hover:text-navy-900">
+        <Link to={`/dashboard/bookings/${id}`} className="inline-flex items-center gap-1.5 text-sm font-semibold text-muted hover:text-heading">
           <ArrowLeft className="size-4" aria-hidden="true" /> Back to booking
         </Link>
         <Button variant="outline" size="sm" onClick={() => window.print()}>
@@ -60,7 +60,7 @@ export default function ReceiptPage() {
         <div className="grid gap-6 p-6 sm:grid-cols-[minmax(0,1fr)_auto]">
           <div>
             <p className="text-sm text-muted">Amount paid</p>
-            <p className="text-4xl font-extrabold tracking-tight text-navy-900">{formatCurrency(r.amount)}</p>
+            <p className="text-4xl font-extrabold tracking-tight text-heading">{formatCurrency(r.amount)}</p>
             <div className="mt-4 divide-y divide-mist-200">
               <Line label="Paid on">{formatDateTime(r.paidAt)}</Line>
               {r.refundedAt && <Line label="Refunded on">{formatDateTime(r.refundedAt)}</Line>}
@@ -84,7 +84,7 @@ export default function ReceiptPage() {
           <div className="flex flex-col items-center text-center sm:w-48">
             <img src={r.qrCode} alt={`QR code to track booking ${r.booking.trackingNumber}`} className="size-44 rounded-md ring-1 ring-mist-200" />
             <p className="mt-2 text-xs text-muted">Scan to track this booking. The page shows no personal details.</p>
-            <Link to={trackPath} className="mt-2 text-xs font-bold text-navy-800 hover:underline print:hidden">
+            <Link to={trackPath} className="mt-2 text-xs font-bold text-brand-400 hover:underline print:hidden">
               Open tracking page
             </Link>
           </div>

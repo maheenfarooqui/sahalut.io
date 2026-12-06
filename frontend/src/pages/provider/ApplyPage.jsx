@@ -61,7 +61,7 @@ function ChipToggle({ options, value, onChange, render = (o) => o, keyOf = (o) =
             onClick={() => onChange(on ? value.filter((v) => v !== k) : [...value, k])}
             className={cn(
               "rounded-full border px-3 py-1.5 text-xs font-bold transition-colors",
-              on ? "border-navy-800 bg-navy-800 text-white" : "border-mist-300 bg-white text-navy-900 hover:border-brand-500"
+              on ? "border-navy-800 bg-navy-800 text-white" : "border-mist-300 bg-surface text-heading hover:border-brand-500"
             )}
           >
             {render(o)}
@@ -198,7 +198,7 @@ export default function ApplyPage() {
         <div className="space-y-5">
           {!verified && (
             <Card className="space-y-4 p-6">
-              <h3 className="flex items-center gap-2 font-bold text-navy-900">
+              <h3 className="flex items-center gap-2 font-bold text-heading">
                 <Upload className="size-4" aria-hidden="true" /> Documents
               </h3>
               <p className="text-xs text-muted">JPG, PNG, WEBP or PDF, up to {MAX_MB} MB each.</p>
@@ -208,10 +208,10 @@ export default function ApplyPage() {
                 return (
                   <div key={d.type} className="rounded-md border border-dashed border-mist-300 p-3">
                     <label className="block text-sm font-semibold text-ink" htmlFor={`doc-${d.type}`}>
-                      {d.label} {d.required ? <span className="text-red-600">*</span> : <span className="text-muted">(optional)</span>}
+                      {d.label} {d.required ? <span className="text-red-400">*</span> : <span className="text-muted">(optional)</span>}
                     </label>
                     {saved && !files[d.type] && (
-                      <p className="mt-1 flex items-center gap-1 text-xs text-emerald-700">
+                      <p className="mt-1 flex items-center gap-1 text-xs text-emerald-300">
                         <FileText className="size-3.5" aria-hidden="true" /> Uploaded: {saved.originalName || d.type}. Choose a file to replace it.
                       </p>
                     )}
@@ -234,13 +234,13 @@ export default function ApplyPage() {
 
           {profile?.reviewHistory?.length > 0 && (
             <Card className="p-6">
-              <h3 className="font-bold text-navy-900">Review history</h3>
+              <h3 className="font-bold text-heading">Review history</h3>
               <ul className="mt-3 space-y-3 text-sm">
                 {[...profile.reviewHistory].reverse().map((h, i) => {
                   const Icon = h.status === "verified" ? BadgeCheck : h.status === "rejected" ? XCircle : Clock;
                   return (
                     <li key={i} className="flex gap-3">
-                      <Icon className={cn("mt-0.5 size-4 shrink-0", h.status === "verified" ? "text-emerald-600" : h.status === "rejected" ? "text-red-600" : "text-brand-600")} aria-hidden="true" />
+                      <Icon className={cn("mt-0.5 size-4 shrink-0", h.status === "verified" ? "text-emerald-400" : h.status === "rejected" ? "text-red-400" : "text-brand-600")} aria-hidden="true" />
                       <div>
                         <p className="font-semibold capitalize text-ink">{h.status}</p>
                         {h.reason && <p className="text-muted">{h.reason}</p>}

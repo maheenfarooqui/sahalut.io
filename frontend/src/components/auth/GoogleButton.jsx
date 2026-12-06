@@ -15,7 +15,7 @@ export default function GoogleButton({ label = "Continue with Google" }) {
   return (
     <a
       href={authService.googleUrl}
-      className="inline-flex h-11 w-full items-center justify-center gap-3 rounded-md border border-mist-300 bg-white text-sm font-semibold text-ink transition-colors hover:bg-mist-50"
+      className="inline-flex h-11 w-full items-center justify-center gap-3 rounded-md border border-mist-300 bg-surface text-sm font-semibold text-ink transition-colors hover:bg-mist-50"
     >
       <GoogleLogo />
       {label}

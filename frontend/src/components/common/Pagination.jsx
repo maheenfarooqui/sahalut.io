@@ -7,7 +7,7 @@ export default function Pagination({ page, pages, total, onChange }) {
   return (
     <div className="mt-4 flex flex-wrap items-center justify-between gap-3 text-sm">
       <p className="text-muted">
-        Page <b className="text-navy-900">{page}</b> of {formatNumber(pages)} · {formatNumber(total)} results
+        Page <b className="text-heading">{page}</b> of {formatNumber(pages)} · {formatNumber(total)} results
       </p>
       <div className="flex gap-2">
         <Button variant="outline" size="sm" disabled={page <= 1} onClick={() => onChange(page - 1)}>

@@ -31,7 +31,7 @@ createRoot(document.getElementById("root")).render(
               <App />
               <Toaster
                 position="top-right"
-                toastOptions={{ style: { fontFamily: "inherit", fontWeight: 600, color: "#162a43" } }}
+                toastOptions={{ style: { fontFamily: "inherit", fontWeight: 600, color: "#f7f7f8", background: "#141416", border: "1px solid #2e2e33" }, success: { iconTheme: { primary: "#c8f53c", secondary: "#000" } } }}
               />
             </SocketProvider>
           </AuthProvider>
