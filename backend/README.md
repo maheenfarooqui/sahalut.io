@@ -1,99 +1,189 @@
-# Hackathon Backend (Express + MongoDB + ImageKit + Google Login)
+# Sahulat Platform — Backend (FemHack 2026 · MWAD-F)
 
-## Setup (5 min)
-1. `npm install`
-2. `cp .env.example .env` aur saari values bharo (neeche dekho)
-3. `npm run dev` -> http://localhost:5000
-4. Admin banane ke liye `.env` mein ADMIN_* bharo, phir `npm run seed:admin`
+Customers book home and health services, providers manage jobs in real time, and admins run the marketplace.
+Every sensitive action is checked **on the server** by role and ownership.
 
-## .env mein kya badalna hai (naye project ke liye)
-| Variable | Kahan se milega |
+**Stack:** Node.js 20+ · Express 5 · MongoDB Atlas + Mongoose · JWT + bcrypt · Socket.IO · Multer + ImageKit · QRCode
+
+---
+
+## Quick start
+
+```bash
+npm install
+cp .env.example .env        # fill in MONGO_URI, JWT_SECRET, ADMIN_SIGNUP_CODE, SEED_PASSWORD, IMAGEKIT_*
+npm run seed:users          # admin / provider / customer demo accounts (+ PKR 25,000 demo wallet)
+npm run import:data         # Sahulat Data Pack -> MongoDB (~1 min, safe to re-run)
+npm run dev                 # http://localhost:3000  (REST + Socket.IO on the same port)
+npm run demo                # in a 2nd terminal: live end-to-end demo (55 checks)
+```
+
+> MongoDB **Atlas (replica set)** is required: wallet payments and refunds use multi-document transactions.
+> Put a database name in `MONGO_URI` (`...mongodb.net/sahulat_db?...`), otherwise Mongo uses `test`.
+
+### Seeded accounts (password = `SEED_PASSWORD` from `.env`)
+| Role | Email | Notes |
+|---|---|---|
+| admin | `admin@sahulat.test` | |
+| provider | `provider@sahulat.test` | "Ali Plumbing Services", verified, S003/S002, Clifton + DHA |
+| customer | `customer@sahulat.test` | wallet starts at PKR 25,000 |
+| imported customers | e.g. `areeba.memon1@example.pk` | 1,200 from `customers.csv`, wallet 0 |
+| imported providers | `p0001@provider.sahulat.test` … `p0180@…` | 141 verified, 39 pending |
+
+---
+
+## Architecture
+
+```mermaid
+flowchart LR
+  subgraph Client["React + Vite client"]
+    UI[Pages: booking, tracking, wallet, admin]
+    SC[socket.io-client]
+  end
+
+  subgraph API["Node.js / Express API (server.js)"]
+    MW["Middleware<br/>verifyToken → authorize(role) → ownership"]
+    R["Routes<br/>/users /providers /bookings /payments<br/>/wallet /notifications /admin"]
+    C[Controllers]
+    SV["Services<br/>wallet (transactions) · rating · notification"]
+    EV(("appEvents<br/>event bus"))
+    EH["eventHandlers<br/>refund.listener"]
+    IO["Socket.IO server<br/>JWT handshake · rooms:<br/>user:id · role:admin · booking:id"]
+  end
+
+  DB[("MongoDB Atlas<br/>users · providerprofiles · bookings<br/>payments · wallets · wallettransactions<br/>notifications · reviews · availabilities · counters")]
+  ST[("ImageKit<br/>provider documents")]
+  DP[/"Sahulat Data Pack<br/>(CSV/JSON)"/]
+
+  UI -- "REST + JWT (Bearer / cookie)" --> MW --> R --> C
+  C --> SV --> DB
+  C -- "Multer (memory)" --> ST
+  C -- emit --> EV --> EH
+  EH -- "save notification" --> DB
+  EH -- "live events" --> IO
+  SC <-- "WebSocket (JWT in auth)" --> IO
+  DP -- "npm run import:data" --> DB
+```
+
+**How a status change flows:** provider `PATCH /bookings/:id/status` → `verifyToken` (JWT + user re-loaded from DB) →
+controller checks the transition table + ownership → atomic `findOneAndUpdate({status: from})` with `$push` to history →
+`appEvents.emit("booking:status")` → `eventHandlers` stores a notification for the other party and emits
+`booking:status` to rooms `booking:<id>`, `user:<customer>`, `user:<provider>`, `role:admin`.
+
+### Folder layout
+```
+src/
+  config/       env, roles (customer/provider/admin), catalog (17 services, areas, statuses)
+  middlewares/  auth (verifyToken, authorize, checkOwnership), upload (Multer), rate limit, errors
+  models/       user, providerProfile, booking, counter, payment, wallet, notification, review, availability
+  controllers/  auth, provider, booking, payment, wallet, notification, review, availability, admin
+  services/     wallet (transactions, idempotency, refunds), notification, rating, events, eventHandlers
+  socket/       Socket.IO server (JWT auth, rooms) + shared io holder
+scripts/        seedUsers, importDataPack, demoFlow (live demo / e2e test)
+postman/        Sahulat.postman_collection.json
+```
+
+---
+
+## Core tasks — what is implemented
+
+### 1. Auth & RBAC (`/api/users`)
+- JWT (7 days, httpOnly cookie **or** `Authorization: Bearer`), bcrypt (cost 12), rate-limited login/register.
+- Roles `customer` (default) · `provider` (self sign-up) · `admin` (**only with `inviteCode` = `ADMIN_SIGNUP_CODE`**, timing-safe compare).
+- `verifyToken` re-loads the user from MongoDB on every request → role changes and blocks apply immediately; blocked users' sockets are disconnected.
+- `authorize(...roles)` (`adminOnly`, `providerOnly`, `customerOnly`) and ownership checks on every protected route.
+- Admin: `GET /admin/all?role=&q=`, `PATCH /admin/:id/status` (block/unblock).
+
+### 2. Provider management (`/api/providers`)
+- Provider applies with documents: `POST /apply` (multipart: `businessName`, `services` e.g. `S003,S002`, `areas`, `experienceYears`, `hourlyRate`, files `cnicFront`*, `cnicBack`*, `certificate` — JPG/PNG/WEBP/PDF ≤ 5 MB) → status `pending`.
+- Admin: `GET /admin/applications?status=pending`, `GET /admin/:id` (docs + history), `PATCH /admin/:id/verify`, `PATCH /admin/:id/reject` (reason required). Atomic status change; append-only `reviewHistory`.
+- Public: `GET /` (verified only, `isVerified: true` = **Verified badge**; filters `service, category, area, q, sort=rate`), `GET /:id`, `GET /categories`. Documents are never public.
+
+### 3. Booking lifecycle (`/api/bookings`)
+- `POST /` (customer): verified provider + offers the service + serves the area + future slot (+ inside provider calendar if set).
+- Tracking number **`SH-2026-0001`** from an atomic counter (`$inc`).
+- Statuses `Requested → Accepted → On the way → In Progress → Completed`, `Cancelled`.
+
+  | From → To | Who |
+  |---|---|
+  | Requested → Accepted | provider (final `quotedPrice` within service range) |
+  | Accepted → On the way → In Progress → Completed | provider |
+  | Requested / Accepted → Cancelled | customer, provider, admin (reason required) |
+  | On the way / In Progress → Cancelled | admin only |
+- **History is append-only and never editable:** no edit route, and model hooks reject `$set`/`$pull`/replace/`save()` changes to existing entries (only `$push`).
+- Atomic transitions (two clicks at once → second gets 409). Slot double-booking blocked by a unique `slotKey` index.
+- `GET /` role-scoped list (customer → own, provider → assigned, admin → all) with `status, category, service, area, q, from, to`; `GET /:id` (+ `allowedNext`), `GET /:id/history`, `GET /track/:trackingNumber` (public, limited info).
+
+### 4. Real-time with Socket.IO
+- Connect with `io(URL, { auth: { token } })` (or Bearer header / cookie). No/invalid/blocked token → `connect_error`.
+- Server-joined rooms: `user:<id>`, `role:<role>`; `booking:subscribe {bookingId}` joins `booking:<id>` **only for owner/admin**.
+
+  | Event (server → client) | Who receives |
+  |---|---|
+  | `connected` `{user, unreadCount}` | the connecting user |
+  | `job:new` | provider, when a booking is requested |
+  | `booking:status` `{_id, trackingNumber, from, to, status, ...}` | customer, provider, booking room |
+  | `booking:payment` `{paymentStatus}` | booking room |
+  | `notification:new` `{notification, unreadCount}` | recipient |
+  | `notification:count` `{unreadCount}` | recipient (after mark-as-read, all devices) |
+  | `admin:booking` | all admins |
+- Notifications stored in MongoDB (`/api/notifications`): `GET /?unread=true`, `GET /unread-count`, `PATCH /:id/read`, `PATCH /read-all`.
+
+### 5. Simulated wallet payment (`/api/wallet`, `/api/payments`)
+- `GET /wallet`, `GET /wallet/transactions`, `POST /wallet/topup` (customer, `Idempotency-Key` header).
+- `POST /payments/bookings/:id/pay` with header **`Idempotency-Key: <uuid>`** (only after the provider accepted and confirmed the price).
+- **No double charge**, three layers: (1) same key → original result replayed (`200, replayed: true`), (2) atomic `paymentStatus: "unpaid"` condition on the booking, (3) unique indexes on `Payment.booking` and `idempotencyKey`. All writes (wallet debit, ledger entry, payment, booking) run in **one MongoDB transaction**. Tested: 5 parallel requests with the same key → one 201, four 200, wallet debited once.
+- Cancelling a paid booking → automatic, idempotent refund to the wallet.
+- `GET /payments/bookings/:id/receipt` → receipt JSON with **QR code** (data URL) to the public tracking page. `GET /payments` role-scoped.
+
+### 6. Admin dashboard (`/api/admin`, admin only)
+- `GET /dashboard?from=&to=&category=&area=&service=` → bookings by status / category / area / channel / month, top services, top providers; simulated revenue (total, by month / category / area / method, refunds, average ticket), fraud-flagged payments, user counts.
+- Search & filters: `GET /api/bookings` (admin sees all), `GET /api/payments?flagged=true`, `GET /api/users/admin/all`, `GET /api/providers/admin/applications`.
+
+## Stretch goals implemented
+- **QR code on each receipt** → public tracking page with limited info (`/api/bookings/track/:tn`).
+- **Reviews with rating aggregation:** `POST /api/bookings/:id/review` (completed, one per booking), `GET /api/providers/:id/reviews` (average + 1–5 distribution). Rating is recomputed from reviews.
+- **CSV export:** `GET /api/admin/reports/bookings.csv`, `GET /api/admin/reports/payments.csv` (same filters, streamed, Excel-safe).
+- **Provider availability calendar with slot conflicts prevented:** `GET /api/providers/:id/availability?from=&days=` (shows `booked`), `PUT /api/providers/me/availability`; bookings outside the calendar are rejected, double booking blocked by a unique index.
+
+---
+
+## Sahulat Data Pack import (`npm run import:data`)
+Reads `../Sahulat_Data_Pack/clean` (or `DATA_PACK_DIR`). Idempotent (`externalId` / `legacyId`).
+
+| File | Imported as |
 |---|---|
-| `MONGO_URI` | Atlas > Connect > Drivers. URI mein **database ka naam zaroor likho** (`.net/my_hackathon_db?...`) |
-| `JWT_SECRET` | `node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"` |
-| `ADMIN_SIGNUP_CODE` | Koi bhi secret code. Signup par Admin role isi code se milta hai (khali = admin signup band) |
-| `CLIENT_URL` | Frontend URL (local + deployed, comma se alag) |
-| `GOOGLE_CLIENT_ID/SECRET` | Google Cloud Console > naya project > APIs & Services > Credentials > OAuth client (Web) |
-| `GOOGLE_CALLBACK_URL` | `<BACKEND_URL>/api/users/google/callback` (Google Console ke Authorized redirect URIs mein bhi EXACT yahi) |
-| `IMAGEKIT_PRIVATE_KEY` | ImageKit dashboard > Developer options |
-| `IMAGEKIT_FOLDER` | Is project ka folder, jaise `/my-hackathon` (andar `products/`, `posts/` khud ban jayenge) |
+| `services.csv` | `src/config/catalog.js` (17 services, codes S001–S017, 4 categories) |
+| `customers.csv` | 1,200 customer users |
+| `providers.json` | 180 provider users + profiles (`verified` flag → verified/pending) |
+| `bookings.csv` | 8,073 bookings, tracking numbers by `booked_at` (SH-2025-0001…4203, SH-2026-0001…3870) |
+| `payments.csv` | 5,088 payments (receipt = payment_id), 59 `isFlaggedFraud` |
+| `reviews.csv` | 2,274 reviews → provider ratings recomputed |
+| `provider_availability.csv` | 1,260 provider-day calendars (6–12 Dec 2026) |
 
-## API
-Auth (`/api/users`): `POST /register` (body: username, email, password, role=customer|provider|admin, inviteCode, phone, area), `POST /login`, `POST /logout`, `GET /me`, `GET /google`, `GET /google/callback`, admin: `GET /admin/all?role=&q=&page=`, `PATCH /admin/:id/status` (body: isActive)
-Products (`/api/products`): `GET /fetch?q=&page=&limit=`, `GET /fetch/:id`, admin: `POST /create`, `PUT /edit/:id`, `DELETE /delete/:id` (form-data, field `image`)
-Cart (`/api/cart`): `GET /`, `POST /create`, `PUT /edit/:productId`, `DELETE /delete/:productId`
-Orders (`/api/orders`): `POST /create`, `GET /my-orders`, admin: `GET /admin/all`, `PATCH /admin/:id/status`
-Contact (`/api/contact`): `POST /`, admin: `GET /`, `PATCH /:id/status`
-Posts (`/api/posts`): `GET /`, `GET /:id`, `POST /`, `PUT /:id`, `DELETE /:id` <- yeh **reference CRUD** hai, naya resource banane ke liye copy karo
+Mapping decisions: `Pending → Requested`, `No-show → Cancelled` (reason "Provider no-show", `cancelledBy: system`).
+Imported bookings have two history entries (`byRole: system`): Requested at `booked_at` and the final status — intermediate steps are not in the data, so none were invented.
+The `messy/` files are not imported (they are for data-cleaning tracks).
 
-Token cookie (`token`) ya header `Authorization: Bearer <token>` dono se chalta hai.
+---
 
-## Naya resource kaise banayein (hackathon mein)
-`models/post.model.js`, `controllers/post.controller.js`, `routes/post.route.js` ko copy karo, naam/fields badlo, `src/app.js` mein `app.use("/api/xyz", xyzRoute)` add karo.
+## Postman
+Import `postman/Sahulat.postman_collection.json`, set collection variables `seedPassword` (= `SEED_PASSWORD`) and
+`adminInviteCode`, run the three **Login** requests (tokens are saved automatically), then follow folders in order.
 
-## Deploy (Vercel)
-Backend ke Vercel project ki Environment Variables mein `.env` ki saari values daalo. Frontend alag domain par ho to `CLIENT_URL` mein uska URL do.
-Orders transactions use karte hain, isliye MongoDB Atlas (replica set) chahiye, local standalone mongod par order create nahi hoga.
+## Environment variables
+See `.env.example`. Required: `MONGO_URI`, `JWT_SECRET`, `SEED_PASSWORD`; `ADMIN_SIGNUP_CODE` (empty = admin sign-up disabled);
+`IMAGEKIT_PRIVATE_KEY` for document uploads; `CLIENT_URL` for CORS + QR tracking links.
 
-## Roles & RBAC (Sahulat)
-| Role | Kaise banta hai | Kya kar sakta hai |
-|---|---|---|
-| `customer` | Signup (default) | Bookings, apna data |
-| `provider` | Signup par `role: "provider"` | Apni jobs manage karna |
-| `admin` | Signup par `role: "admin"` + sahi `inviteCode` (= `ADMIN_SIGNUP_CODE`) | Marketplace, users block/unblock |
+## Known limitations (honest list)
+- **Socket.IO needs a long-running server** (`npm start` on Render/Railway/VM). On Vercel (serverless `api/index.js`) REST works and notifications are still stored, but live sockets don't.
+- **Document URLs on ImageKit are public links.** The API only returns them to the owner/admin, but production should use private/signed URLs.
+- The task paper names Cloudinary; this project uses **ImageKit** for the same role (Multer → cloud storage).
+- Payments are simulated: providers are not paid out, and top-up has no real gateway.
+- Tracking/receipt numbers can have gaps when a request loses a race (number reserved, insert rejected) — normal for counters.
+- Rate limiter is in-memory (per instance).
+- Legacy demo routes from the starter template (`/api/products`, `/cart`, `/orders`, `/posts`, `/contact`, `/chat`) are still present but are not part of Sahulat.
 
-Middleware (`src/middlewares/auth.middleware.js`):
-- `verifyToken` – JWT check + user DB se load (role DB se aata hai, blocked user ka token reject)
-- `authorize("provider", "admin")` – role check (shortcuts: `adminOnly`, `providerOnly`, `customerOnly`)
-- `checkOwnership({ model, ownerFields: ["customer", "provider"] })` – resource sirf owner ya admin access kare (`req.resource` set hota hai)
-
-Seed users: `.env` mein `SEED_PASSWORD` set karo, phir `npm run seed:users` → `admin@sahulat.test`, `provider@sahulat.test`, `customer@sahulat.test` (sab ka password = `SEED_PASSWORD`).
-
-## Provider onboarding (`/api/providers`)
-Flow: provider apply karta hai (documents ke saath) → status `pending` → admin `verify` ya `reject` (reason ke saath) → reject hua to provider dobara apply kar sakta hai → `verified` providers hi customers ko dikhte hain (`isVerified: true` = Verified badge).
-
-| Kaun | Endpoint | Note |
-|---|---|---|
-| provider | `POST /apply` | multipart: `businessName`, `services` (codes, jaise `S003,S002`), `areas`, `experienceYears`, `hourlyRate`, files `cnicFront`*, `cnicBack`*, `certificate` (JPG/PNG/WEBP/PDF, 5 MB) |
-| provider | `GET /me`, `PATCH /me` | apna profile + documents; PATCH status/documents nahi badalta |
-| admin | `GET /admin/applications?status=pending&category=&q=` | `countsByStatus` bhi milta hai |
-| admin | `GET /admin/:id` | documents + poori review history |
-| admin | `PATCH /admin/:id/verify` (body: `note`), `PATCH /admin/:id/reject` (body: `reason`*) | atomic status change; verified ka badge reject se wapas liya ja sakta hai |
-| public | `GET /?service=S003&category=Health&area=&q=&sort=rate`, `GET /:id`, `GET /categories` | sirf verified; documents kabhi public nahi |
-
-`reviewHistory` sirf append hota hai (kis ne, kab, kyun) — audit trail.
-Storage: Multer (memory) → ImageKit (`<IMAGEKIT_FOLDER>/provider-docs/<userId>/`). Paper Cloudinary kehta hai; same kaam ImageKit se ho raha hai.
-**Known issue:** ImageKit URLs public hain — URL jis ke paas ho woh document dekh sakta hai. API sirf owner/admin ko URL deti hai, lekin production mein private/signed URLs chahiye.
-
-## Sahulat Data Pack import
-`npm run seed:users` ke baad `npm run import:data` (folder: `../Sahulat_Data_Pack/clean`, ya `DATA_PACK_DIR` env).
-- 17 services (S001–S017, 4 categories) `src/config/catalog.js` mein, data pack ki `services.csv` ke mutabiq. Provider profiles bhi inhi codes ko use karte hain.
-- `customers.csv` → 1200 customers (login: CSV wala email), `providers.json` → 180 providers (`p0001@provider.sahulat.test`; 141 verified, 39 pending), `bookings.csv` → 8073 bookings, `payments.csv` → `paymentStatus: paid`. Sab ka password = `SEED_PASSWORD`.
-- Status mapping: `Pending→Requested`, `No-show→Cancelled` (reason "Provider no-show"). Imported history mein do entries hain (`byRole: system`): Requested (booked_at) aur final status. Beech ke steps data pack mein nahi hain, isliye banaye nahi gaye.
-- Tracking numbers `booked_at` ke order se: SH-2025-0001…4203, SH-2026-0001…3870. App ki nayi bookings aage se chalti hain.
-- Script dobara chalana safe hai (`externalId` / `legacyId` se duplicate nahi banta). `messy/` files import nahi hoti (woh data-cleaning tracks ke liye hain).
-
-## Booking lifecycle (`/api/bookings`)
-Statuses: `Requested → Accepted → On the way → In Progress → Completed`, aur `Cancelled`.
-
-| From → To | Kaun |
-|---|---|
-| Requested → Accepted | provider (final quote `quotedPrice`, service range ke andar) |
-| Accepted → On the way → In Progress → Completed | provider |
-| Requested/Accepted → Cancelled | customer, provider, admin (reason zaroori) |
-| On the way/In Progress → Cancelled | sirf admin |
-
-| Endpoint | Kaun | Note |
-|---|---|---|
-| `POST /` | customer | `providerId` (ProviderProfile id), `serviceCode`, `scheduledFor` (YYYY-MM-DD), `slot` (HH:MM), `area`, `address`, `notes`. Sirf verified provider, jo yeh service deta ho aur us area mein kaam karta ho. |
-| `GET /` | sab | customer → apni, provider → apne jobs, admin → sab. Filters: `status, category, service, area, q (tracking no), from, to, sort=scheduled, page, limit` |
-| `GET /:id`, `GET /:id/history` | owner / admin | `allowedNext` batata hai ke yeh user agla kaunsa status de sakta hai |
-| `PATCH /:id/status` | role + ownership | body: `status`, `reason` (cancel), `quotedPrice` (accept), `note` |
-| `GET /track/:trackingNumber` | public | limited info (koi naam, phone, address ya price nahi), QR receipt ke liye |
-
-Security aur integrity:
-- **Tracking number:** atomic counter (`counters` collection, `$inc`), isliye duplicate nahi banta. Race mein haarne wali request ka number zaya ho jata hai (gap), jo normal hai.
-- **Status change atomic hai** (`findOneAndUpdate` mein `status: from` ki shart). Do log ek saath badlein to doosre ko 409 milta hai.
-- **Slot conflict:** `slotKey` par unique index (provider|date|slot). Cancel karne par slot free ho jata hai.
-- **History append-only:** koi edit/delete route nahi hai. Model hooks bhi `$set` / `$pull` / replace aur `save()` se purani entries badalna block karte hain; sirf `$push` allowed hai.
-- Har status change par `appEvents` (`src/services/events.js`) event emit hota hai. Socket.IO task isi ko sunega.
+## AI tools declaration
+This backend was built during the event with **Claude Code (Anthropic)** as an AI coding assistant, as allowed by the rules.
+All code was reviewed, run and tested live (see `npm run demo`), and I can explain every part of it.

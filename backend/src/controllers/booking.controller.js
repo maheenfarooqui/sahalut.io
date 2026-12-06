@@ -5,6 +5,7 @@ import { nextTrackingNumber } from "../models/counter.model.js";
 import { AREAS, BOOKING_STATUS as S, PROVIDER_STATUS, getService } from "../config/catalog.js";
 import { ROLES } from "../config/roles.js";
 import { appEvents, EVENTS } from "../services/events.js";
+import { checkSlotAvailable } from "./availability.controller.js";
 
 // ---------------------------------------------------------------
 // State machine: [current status][next status] = kaun se roles yeh kar sakte hain
@@ -91,6 +92,10 @@ export async function createBooking(req, res) {
   if (profile.areas.length && !profile.areas.some((a) => a.toLowerCase() === area.toLowerCase())) {
     return res.status(400).json({ message: `This provider does not serve ${area}` });
   }
+
+  // Provider ke calendar ke mutabiq slot khula hai?
+  const avail = await checkSlotAvailable(profile._id, scheduledFor, slot);
+  if (!avail.ok) return res.status(409).json({ message: avail.message, availableSlots: avail.available });
 
   const providerUserId = String(profile.user._id);
   const slotKey = `${providerUserId}|${scheduledFor}|${slot}`;

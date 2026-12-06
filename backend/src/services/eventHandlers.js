@@ -66,9 +66,7 @@ appEvents.on(
     const providerId = idOf(booking.provider);
 
     // Live: booking room (jo tracking page khole baitha hai) + dono parties ke personal rooms
-    emitTo(rooms.booking(idOf(booking)), "booking:status", payload);
-    emitTo(rooms.user(customerId), "booking:status", payload);
-    emitTo(rooms.user(providerId), "booking:status", payload);
+    emitTo([rooms.booking(idOf(booking)), rooms.user(customerId), rooms.user(providerId)], "booking:status", payload);
     emitTo(rooms.role(ROLES.ADMIN), "admin:booking", { type: "status", booking: payload });
 
     // Stored notification: jis ne change kiya usay nahi, doosri party(s) ko

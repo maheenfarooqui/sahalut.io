@@ -12,6 +12,8 @@ export const rooms = {
   booking: (id) => `booking:${id}`,
 };
 
+// room ek string ya array ho sakta hai. Array par Socket.IO har socket ko sirf EK dafa bhejta hai
+// (customer booking room aur apne room dono mein ho to bhi duplicate nahi).
 export function emitTo(room, event, payload) {
   io?.to(room).emit(event, payload);
 }

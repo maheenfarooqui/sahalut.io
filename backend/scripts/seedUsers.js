@@ -7,6 +7,7 @@ import mongoose from "mongoose";
 import connectDb from "../src/db/db.js";
 import userModel from "../src/models/user.model.js";
 import { ROLES } from "../src/config/roles.js";
+import { Wallet, WalletTransaction } from "../src/models/wallet.model.js";
 
 const password = process.env.SEED_PASSWORD;
 if (!password || password.length < 6) {
@@ -34,6 +35,17 @@ for (const u of seedUsers) {
     { upsert: true, returnDocument: "after", setDefaultsOnInsert: true, runValidators: true }
   );
   console.log(`  ${user.role.padEnd(8)} -> ${user.email}`);
+}
+
+// Demo customer ko wallet opening balance (sirf pehli dafa)
+const demoCustomer = await userModel.findOne({ email: "customer@sahulat.test" });
+if (!(await Wallet.exists({ user: demoCustomer._id }))) {
+  await Wallet.create({ user: demoCustomer._id, balance: 25000 });
+  await WalletTransaction.create({
+    user: demoCustomer._id, type: "topup", direction: "credit", amount: 25000, balanceAfter: 25000,
+    idempotencyKey: `seed:${demoCustomer._id}`, description: "Demo opening balance",
+  });
+  console.log("  customer wallet -> PKR 25000");
 }
 
 console.log("Seed done. Login with the emails above and SEED_PASSWORD.");

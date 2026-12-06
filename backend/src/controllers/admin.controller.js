@@ -2,11 +2,15 @@ import bookingModel from "../models/booking.model.js";
 import paymentModel from "../models/payment.model.js";
 import providerProfileModel from "../models/providerProfile.model.js";
 import userModel from "../models/user.model.js";
-import { AREAS } from "../config/catalog.js";
+import { AREAS, BOOKING_STATUS, SERVICE_CATEGORIES } from "../config/catalog.js";
 import { ROLES } from "../config/roles.js";
 
 const canonicalArea = (a) => AREAS.find((x) => x.toLowerCase() === String(a).toLowerCase()) || a;
-const toObj = (rows) => Object.fromEntries(rows.map((r) => [r._id ?? "unknown", r.count]));
+// Charts ke liye: har known key 0 ke saath, phir actual counts
+const toObj = (rows, keys = []) => ({
+  ...Object.fromEntries(keys.map((k) => [k, 0])),
+  ...Object.fromEntries(rows.map((r) => [r._id ?? "unknown", r.count])),
+});
 
 // Query string se common filters (dashboard + CSV dono)
 function readFilters(q) {
@@ -110,9 +114,9 @@ export async function getDashboard(req, res) {
     filters: req.query,
     bookings: {
       total: bookingStats.total[0]?.count || 0,
-      byStatus: toObj(bookingStats.byStatus),
-      byCategory: toObj(bookingStats.byCategory),
-      byArea: toObj(bookingStats.byArea),
+      byStatus: toObj(bookingStats.byStatus, Object.values(BOOKING_STATUS)),
+      byCategory: toObj(bookingStats.byCategory, SERVICE_CATEGORIES),
+      byArea: toObj(bookingStats.byArea, AREAS),
       byChannel: toObj(bookingStats.byChannel),
       topServices: pick(bookingStats.byService, "count"),
       byMonth: pick(bookingStats.byMonth, "count"),

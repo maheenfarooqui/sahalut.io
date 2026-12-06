@@ -13,6 +13,8 @@ import {
 } from "../controllers/provider.controller.js";
 import { verifyToken, adminOnly, providerOnly } from "../middlewares/auth.middleware.js";
 import { uploadDocuments } from "../middlewares/upload.middleware.js";
+import { listProviderReviews } from "../controllers/review.controller.js";
+import { getAvailability, setMyAvailability } from "../controllers/availability.controller.js";
 
 const router = express.Router();
 
@@ -20,6 +22,7 @@ const router = express.Router();
 router.post("/apply", verifyToken, providerOnly, uploadDocuments, applyAsProvider);
 router.get("/me", verifyToken, providerOnly, getMyProviderProfile);
 router.patch("/me", verifyToken, providerOnly, updateMyProviderProfile);
+router.put("/me/availability", verifyToken, providerOnly, setMyAvailability);
 
 // Admin
 router.get("/admin/applications", verifyToken, adminOnly, listApplications);
@@ -30,6 +33,8 @@ router.patch("/admin/:id/reject", verifyToken, adminOnly, rejectProvider);
 // Public (customers / guests): sirf verified providers
 router.get("/", listVerifiedProviders);
 router.get("/categories", listCategories);
+router.get("/:id/reviews", listProviderReviews);
+router.get("/:id/availability", getAvailability);
 router.get("/:id", getVerifiedProvider); // last mein, taake "/me" waghera isse match na hon
 
 export default router;

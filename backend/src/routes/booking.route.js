@@ -8,6 +8,7 @@ import {
   updateBookingStatus,
 } from "../controllers/booking.controller.js";
 import { verifyToken, customerOnly } from "../middlewares/auth.middleware.js";
+import { createReview } from "../controllers/review.controller.js";
 
 const router = express.Router();
 
@@ -22,6 +23,7 @@ router.get("/", verifyToken, listBookings);
 router.get("/:id", verifyToken, getBooking);
 router.get("/:id/history", verifyToken, getBookingHistory);
 router.patch("/:id/status", verifyToken, updateBookingStatus);
+router.post("/:id/review", verifyToken, customerOnly, createReview);
 
 // History edit/delete ka koi route nahi hai (by design)
 

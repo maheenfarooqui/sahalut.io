@@ -3,7 +3,9 @@
 //   customers.csv  -> users (role customer)
 //   providers.json -> users (role provider) + ProviderProfile (verified flag ke mutabiq)
 //   bookings.csv   -> bookings (tracking number SH-YYYY-NNNN, booked_at ke order mein)
-//   payments.csv   -> booking.paymentStatus = "paid" (payment records wallet task mein)
+//   payments.csv   -> payments (revenue dashboard) + booking.paymentStatus = "paid"
+//   reviews.csv    -> reviews + provider ratingAvg/ratingCount (reviews se dobara calculate)
+//   provider_availability.csv -> provider calendars (slots)
 // Dobara chalana safe hai: jo record pehle se hai (externalId / legacyId) woh dubara nahi banta.
 import "../src/config/env.js";
 import fs from "fs";
@@ -16,6 +18,9 @@ import userModel from "../src/models/user.model.js";
 import providerProfileModel from "../src/models/providerProfile.model.js";
 import bookingModel from "../src/models/booking.model.js";
 import Counter, { formatTrackingNumber } from "../src/models/counter.model.js";
+import paymentModel from "../src/models/payment.model.js";
+import reviewModel from "../src/models/review.model.js";
+import availabilityModel from "../src/models/availability.model.js";
 import { AREAS, BOOKING_STATUS as S, PROVIDER_STATUS, getService } from "../src/config/catalog.js";
 import { ROLES } from "../src/config/roles.js";
 
@@ -269,8 +274,104 @@ async function main() {
   console.log(`Bookings: ${docs.length} imported, ${existing.size} already present, ${skipped} skipped (missing refs)`);
   console.log("Counters:", JSON.stringify(seqByYear));
 
+  // ---------- 4. Payments, reviews, availability ----------
+  const bookingByLegacy = new Map(
+    (await bookingModel.collection
+      .find({ legacyId: { $exists: true } }, { projection: { legacyId: 1, customer: 1, provider: 1, providerProfile: 1, trackingNumber: 1, service: 1, area: 1 } })
+      .toArray()).map((b) => [b.legacyId, b])
+  );
+
+  const payRows = parseCsv("payments.csv");
+  const payOps = [];
+  for (const p of payRows) {
+    const b = bookingByLegacy.get(p.booking_id);
+    if (!b) continue;
+    payOps.push({
+      updateOne: {
+        filter: { legacyId: p.payment_id },
+        update: {
+          $setOnInsert: {
+            legacyId: p.payment_id,
+            receiptNumber: p.payment_id, // data pack ka id (app ki receipts RC-YYYY-NNNN)
+            booking: b._id,
+            customer: b.customer,
+            provider: b.provider,
+            amount: Number(p.amount_pkr),
+            method: p.method,
+            status: "succeeded",
+            paidAt: parseDateTime(p.paid_at),
+            snapshot: { trackingNumber: b.trackingNumber, serviceCode: b.service.code, serviceName: b.service.name, category: b.service.category, area: b.area },
+            isFlaggedFraud: p.is_flagged_fraud === "1",
+            createdAt: parseDateTime(p.paid_at),
+            updatedAt: now,
+          },
+        },
+        upsert: true,
+      },
+    });
+  }
+  for (let i = 0; i < payOps.length; i += 1000) await paymentModel.collection.bulkWrite(payOps.slice(i, i + 1000), { ordered: false });
+  console.log(`Payments: ${payOps.length} (flagged fraud: ${payRows.filter((p) => p.is_flagged_fraud === "1").length})`);
+
+  const reviewRows = parseCsv("reviews.csv");
+  const reviewOps = [];
+  for (const r of reviewRows) {
+    const b = bookingByLegacy.get(r.booking_id);
+    if (!b) continue;
+    reviewOps.push({
+      updateOne: {
+        filter: { legacyId: r.review_id },
+        update: {
+          $setOnInsert: {
+            legacyId: r.review_id,
+            booking: b._id,
+            customer: b.customer,
+            provider: b.provider,
+            providerProfile: b.providerProfile,
+            rating: Number(r.rating),
+            comment: r.comment,
+            createdAt: pkDate(r.reviewed_at),
+            updatedAt: now,
+          },
+        },
+        upsert: true,
+      },
+    });
+  }
+  for (let i = 0; i < reviewOps.length; i += 1000) await reviewModel.collection.bulkWrite(reviewOps.slice(i, i + 1000), { ordered: false });
+  // Rating aggregation: har provider ki avg/count reviews se
+  const ratings = await reviewModel.aggregate([{ $group: { _id: "$providerProfile", avg: { $avg: "$rating" }, count: { $sum: 1 } } }]);
+  await providerProfileModel.collection.bulkWrite(
+    ratings.map((r) => ({ updateOne: { filter: { _id: r._id }, update: { $set: { ratingAvg: Math.round(r.avg * 100) / 100, ratingCount: r.count } } } }))
+  );
+  console.log(`Reviews: ${reviewOps.length}, ratings recomputed for ${ratings.length} providers`);
+
+  const slotsByDay = new Map();
+  for (const a of parseCsv("provider_availability.csv")) {
+    if (!profileId[a.provider_id]) continue;
+    const key = `${a.provider_id}|${a.date}`;
+    if (!slotsByDay.has(key)) slotsByDay.set(key, new Set());
+    slotsByDay.get(key).add(a.slot.padStart(5, "0"));
+  }
+  await availabilityModel.collection.bulkWrite(
+    [...slotsByDay].map(([key, slots]) => {
+      const [pid, date] = key.split("|");
+      return {
+        updateOne: {
+          filter: { providerProfile: profileId[pid], date },
+          update: { $setOnInsert: { providerProfile: profileId[pid], date, slots: [...slots].sort(), createdAt: now, updatedAt: now } },
+          upsert: true,
+        },
+      };
+    }),
+    { ordered: false }
+  );
+  console.log(`Availability: ${slotsByDay.size} provider-days`);
+
   // Indexes ensure (naye models ke)
-  await Promise.all([userModel.syncIndexes(), providerProfileModel.syncIndexes(), bookingModel.syncIndexes()]);
+  await Promise.all(
+    [userModel, providerProfileModel, bookingModel, paymentModel, reviewModel, availabilityModel].map((m) => m.syncIndexes())
+  );
   console.log("Import done. Imported users ka password = SEED_PASSWORD");
 }
 
