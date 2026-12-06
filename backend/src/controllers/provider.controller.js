@@ -1,11 +1,19 @@
 import mongoose from "mongoose";
 import providerProfileModel from "../models/providerProfile.model.js";
-import { SERVICE_CATEGORIES, PROVIDER_STATUS, DOCUMENT_TYPES } from "../config/catalog.js";
+import {
+  SERVICES,
+  SERVICE_CODES,
+  SERVICE_CATEGORIES,
+  PROVIDER_STATUS,
+  DOCUMENT_TYPES,
+  getService,
+} from "../config/catalog.js";
 import { uploadFile, deleteFile } from "../services/storage.service.js";
+import { appEvents, EVENTS } from "../services/events.js";
 
 // Public ko kabhi documents (CNIC) ya admin notes nahi dikhne chahiye
 const PUBLIC_FIELDS =
-  "user businessName bio categories areas experienceYears hourlyRate status ratingAvg ratingCount createdAt";
+  "user businessName bio services categories areas experienceYears hourlyRate status ratingAvg ratingCount createdAt";
 
 const escapeRegex = (s) => String(s).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
@@ -41,11 +49,14 @@ function readProfileFields(body, { partial = false } = {}) {
   }
   if (body.bio !== undefined) out.bio = String(body.bio).trim();
 
-  if (!partial || body.categories !== undefined) {
-    out.categories = [...new Set(parseList(body.categories).map((c) => c.toLowerCase()))];
-    const bad = out.categories.filter((c) => !SERVICE_CATEGORIES.includes(c));
-    if (!out.categories.length) errors.push("At least one category is required");
-    if (bad.length) errors.push(`Unknown categories: ${bad.join(", ")}`);
+  // services: data pack codes, jaise "S003,S002"
+  if (!partial || body.services !== undefined) {
+    out.services = [...new Set(parseList(body.services).map((c) => c.toUpperCase()))];
+    const bad = out.services.filter((c) => !SERVICE_CODES.includes(c));
+    if (!out.services.length) errors.push("At least one service is required (e.g. S003)");
+    if (bad.length) errors.push(`Unknown services: ${bad.join(", ")}`);
+    // findOneAndUpdate par model hook nahi chalta, isliye categories yahin bana lo
+    out.categories = [...new Set(out.services.map((c) => getService(c)?.category).filter(Boolean))];
   }
   if (body.areas !== undefined) out.areas = [...new Set(parseList(body.areas))];
 
@@ -143,12 +154,13 @@ export async function updateMyProviderProfile(req, res) {
 
 // ================= Public (customers) =================
 
-// GET /api/providers?category=plumbing&area=DHA&q=ali&page=1
+// GET /api/providers?service=S003&category=Health&area=DHA&q=ali&page=1
 // Sirf VERIFIED providers dikhte hain, verified badge (isVerified) ke saath
 export async function listVerifiedProviders(req, res) {
   const { page, limit, skip } = pagination(req.query);
   const filter = { status: PROVIDER_STATUS.VERIFIED };
-  if (req.query.category) filter.categories = String(req.query.category).toLowerCase();
+  if (req.query.service) filter.services = String(req.query.service).toUpperCase();
+  if (req.query.category) filter.categories = String(req.query.category);
   if (req.query.area) filter.areas = new RegExp(`^${escapeRegex(req.query.area)}$`, "i");
   if (req.query.q) filter.businessName = new RegExp(escapeRegex(req.query.q), "i");
 
@@ -167,9 +179,14 @@ export async function listVerifiedProviders(req, res) {
   res.json({ providers, total, page, pages: Math.ceil(total / limit) });
 }
 
-// GET /api/providers/categories
+// GET /api/providers/categories   (services ki list, category ke hisaab se)
 export function listCategories(req, res) {
-  res.json({ categories: SERVICE_CATEGORIES });
+  res.json({
+    categories: SERVICE_CATEGORIES.map((category) => ({
+      category,
+      services: SERVICES.filter((s) => s.category === category),
+    })),
+  });
 }
 
 // GET /api/providers/:id   (sirf verified ka public profile)
@@ -195,7 +212,8 @@ export async function listApplications(req, res) {
     }
     filter.status = req.query.status;
   }
-  if (req.query.category) filter.categories = String(req.query.category).toLowerCase();
+  if (req.query.service) filter.services = String(req.query.service).toUpperCase();
+  if (req.query.category) filter.categories = String(req.query.category);
   if (req.query.q) filter.businessName = new RegExp(escapeRegex(req.query.q), "i");
 
   const [applications, total, counts] = await Promise.all([
@@ -259,7 +277,7 @@ async function changeStatus(req, res, { to, allowedFrom, reason }) {
       .json({ message: `Cannot change status from "${exists.status}" to "${to}"` });
   }
 
-  // TODO (Socket.IO task): provider ko notification bhejo
+  appEvents.emit(EVENTS.PROVIDER_REVIEWED, { profile, by: req.user });
   res.json({ message: `Provider ${to}`, profile });
 }
 

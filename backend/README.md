@@ -48,3 +48,52 @@ Middleware (`src/middlewares/auth.middleware.js`):
 - `checkOwnership({ model, ownerFields: ["customer", "provider"] })` – resource sirf owner ya admin access kare (`req.resource` set hota hai)
 
 Seed users: `.env` mein `SEED_PASSWORD` set karo, phir `npm run seed:users` → `admin@sahulat.test`, `provider@sahulat.test`, `customer@sahulat.test` (sab ka password = `SEED_PASSWORD`).
+
+## Provider onboarding (`/api/providers`)
+Flow: provider apply karta hai (documents ke saath) → status `pending` → admin `verify` ya `reject` (reason ke saath) → reject hua to provider dobara apply kar sakta hai → `verified` providers hi customers ko dikhte hain (`isVerified: true` = Verified badge).
+
+| Kaun | Endpoint | Note |
+|---|---|---|
+| provider | `POST /apply` | multipart: `businessName`, `services` (codes, jaise `S003,S002`), `areas`, `experienceYears`, `hourlyRate`, files `cnicFront`*, `cnicBack`*, `certificate` (JPG/PNG/WEBP/PDF, 5 MB) |
+| provider | `GET /me`, `PATCH /me` | apna profile + documents; PATCH status/documents nahi badalta |
+| admin | `GET /admin/applications?status=pending&category=&q=` | `countsByStatus` bhi milta hai |
+| admin | `GET /admin/:id` | documents + poori review history |
+| admin | `PATCH /admin/:id/verify` (body: `note`), `PATCH /admin/:id/reject` (body: `reason`*) | atomic status change; verified ka badge reject se wapas liya ja sakta hai |
+| public | `GET /?service=S003&category=Health&area=&q=&sort=rate`, `GET /:id`, `GET /categories` | sirf verified; documents kabhi public nahi |
+
+`reviewHistory` sirf append hota hai (kis ne, kab, kyun) — audit trail.
+Storage: Multer (memory) → ImageKit (`<IMAGEKIT_FOLDER>/provider-docs/<userId>/`). Paper Cloudinary kehta hai; same kaam ImageKit se ho raha hai.
+**Known issue:** ImageKit URLs public hain — URL jis ke paas ho woh document dekh sakta hai. API sirf owner/admin ko URL deti hai, lekin production mein private/signed URLs chahiye.
+
+## Sahulat Data Pack import
+`npm run seed:users` ke baad `npm run import:data` (folder: `../Sahulat_Data_Pack/clean`, ya `DATA_PACK_DIR` env).
+- 17 services (S001–S017, 4 categories) `src/config/catalog.js` mein, data pack ki `services.csv` ke mutabiq. Provider profiles bhi inhi codes ko use karte hain.
+- `customers.csv` → 1200 customers (login: CSV wala email), `providers.json` → 180 providers (`p0001@provider.sahulat.test`; 141 verified, 39 pending), `bookings.csv` → 8073 bookings, `payments.csv` → `paymentStatus: paid`. Sab ka password = `SEED_PASSWORD`.
+- Status mapping: `Pending→Requested`, `No-show→Cancelled` (reason "Provider no-show"). Imported history mein do entries hain (`byRole: system`): Requested (booked_at) aur final status. Beech ke steps data pack mein nahi hain, isliye banaye nahi gaye.
+- Tracking numbers `booked_at` ke order se: SH-2025-0001…4203, SH-2026-0001…3870. App ki nayi bookings aage se chalti hain.
+- Script dobara chalana safe hai (`externalId` / `legacyId` se duplicate nahi banta). `messy/` files import nahi hoti (woh data-cleaning tracks ke liye hain).
+
+## Booking lifecycle (`/api/bookings`)
+Statuses: `Requested → Accepted → On the way → In Progress → Completed`, aur `Cancelled`.
+
+| From → To | Kaun |
+|---|---|
+| Requested → Accepted | provider (final quote `quotedPrice`, service range ke andar) |
+| Accepted → On the way → In Progress → Completed | provider |
+| Requested/Accepted → Cancelled | customer, provider, admin (reason zaroori) |
+| On the way/In Progress → Cancelled | sirf admin |
+
+| Endpoint | Kaun | Note |
+|---|---|---|
+| `POST /` | customer | `providerId` (ProviderProfile id), `serviceCode`, `scheduledFor` (YYYY-MM-DD), `slot` (HH:MM), `area`, `address`, `notes`. Sirf verified provider, jo yeh service deta ho aur us area mein kaam karta ho. |
+| `GET /` | sab | customer → apni, provider → apne jobs, admin → sab. Filters: `status, category, service, area, q (tracking no), from, to, sort=scheduled, page, limit` |
+| `GET /:id`, `GET /:id/history` | owner / admin | `allowedNext` batata hai ke yeh user agla kaunsa status de sakta hai |
+| `PATCH /:id/status` | role + ownership | body: `status`, `reason` (cancel), `quotedPrice` (accept), `note` |
+| `GET /track/:trackingNumber` | public | limited info (koi naam, phone, address ya price nahi), QR receipt ke liye |
+
+Security aur integrity:
+- **Tracking number:** atomic counter (`counters` collection, `$inc`), isliye duplicate nahi banta. Race mein haarne wali request ka number zaya ho jata hai (gap), jo normal hai.
+- **Status change atomic hai** (`findOneAndUpdate` mein `status: from` ki shart). Do log ek saath badlein to doosre ko 409 milta hai.
+- **Slot conflict:** `slotKey` par unique index (provider|date|slot). Cancel karne par slot free ho jata hai.
+- **History append-only:** koi edit/delete route nahi hai. Model hooks bhi `$set` / `$pull` / replace aur `save()` se purani entries badalna block karte hain; sirf `$push` allowed hai.
+- Har status change par `appEvents` (`src/services/events.js`) event emit hota hai. Socket.IO task isi ko sunega.

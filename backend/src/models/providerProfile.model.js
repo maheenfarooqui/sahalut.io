@@ -1,5 +1,11 @@
 import mongoose from "mongoose";
-import { SERVICE_CATEGORIES, PROVIDER_STATUS, DOCUMENT_TYPES } from "../config/catalog.js";
+import {
+  SERVICE_CODES,
+  SERVICE_CATEGORIES,
+  PROVIDER_STATUS,
+  DOCUMENT_TYPES,
+  getService,
+} from "../config/catalog.js";
 
 const documentSchema = new mongoose.Schema(
   {
@@ -30,10 +36,14 @@ const providerProfileSchema = new mongoose.Schema(
     user: { type: mongoose.Schema.Types.ObjectId, ref: "user", required: true, unique: true },
     businessName: { type: String, required: true, trim: true, maxlength: 100 },
     bio: { type: String, trim: true, maxlength: 1000, default: "" },
-    categories: {
-      type: [{ type: String, enum: SERVICE_CATEGORIES }],
-      validate: { validator: (v) => v.length > 0, message: "At least one category is required" },
+    // Kaun si services deta hai (data pack codes: S001...)
+    services: {
+      type: [{ type: String, enum: SERVICE_CODES }],
+      validate: { validator: (v) => v.length > 0, message: "At least one service is required" },
     },
+    // services se khud banti hai (Home Services, Health...), filter ke liye
+    categories: { type: [{ type: String, enum: SERVICE_CATEGORIES }], default: [] },
+    externalId: { type: String, unique: true, sparse: true }, // data pack provider_id (P0001)
     areas: { type: [{ type: String, trim: true }], default: [] }, // jin areas mein service dete hain
     experienceYears: { type: Number, min: 0, max: 60, default: 0 },
     hourlyRate: { type: Number, min: 0, default: 0 }, // PKR
@@ -73,7 +83,16 @@ providerProfileSchema.virtual("isVerified").get(function () {
   return this.status === PROVIDER_STATUS.VERIFIED;
 });
 
-providerProfileSchema.index({ status: 1, categories: 1, areas: 1 });
+providerProfileSchema.pre("validate", function () {
+  if (this.isModified("services")) {
+    this.categories = [...new Set(this.services.map((c) => getService(c)?.category).filter(Boolean))];
+  }
+});
+
+// MongoDB do array fields ka ek compound index nahi banata, isliye alag alag
+providerProfileSchema.index({ status: 1, services: 1 });
+providerProfileSchema.index({ status: 1, categories: 1 });
+providerProfileSchema.index({ status: 1, areas: 1 });
 
 const providerProfileModel =
   mongoose.models.ProviderProfile || mongoose.model("ProviderProfile", providerProfileSchema);

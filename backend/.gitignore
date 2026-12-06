@@ -7,3 +7,5 @@ logs/
 *.log
 .vercel
 .DS_Store
+# Sahulat Data Pack
+Sahulat_Data_Pack/

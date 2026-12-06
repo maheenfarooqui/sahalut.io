@@ -12,7 +12,7 @@ function getToken(req) {
 
 // Token verify karo aur user DB se lao. Role token se NAHI, DB se aata hai,
 // taake admin ne role badla ya account block kiya to foran asar ho.
-async function resolveUser(token) {
+export async function resolveUser(token) {
   const decoded = jwt.verify(token, env.jwtSecret); // invalid/expired par throw karega
   const user = await userModel.findById(decoded.id).select("role isActive username email").lean();
   if (!user || user.isActive === false) return null;

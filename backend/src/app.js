@@ -13,6 +13,14 @@ import cartRoute from "./routes/cart.route.js";
 import orderRoute from "./routes/order.route.js";
 import contactRoute from "./routes/contact.route.js";
 import chatRoute from "./routes/chat.route.js";
+import providerRoute from "./routes/provider.route.js";
+import bookingRoute from "./routes/booking.route.js";
+import notificationRoute from "./routes/notification.route.js";
+import walletRoute from "./routes/wallet.route.js";
+import paymentRoute from "./routes/payment.route.js";
+import adminRoute from "./routes/admin.route.js";
+import "./services/eventHandlers.js"; // events -> notifications + sockets
+import "./services/refund.listener.js"; // cancelled + paid -> auto refund
 
 const app = express();
 
@@ -53,6 +61,12 @@ app.use("/api/cart", cartRoute);
 app.use("/api/orders", orderRoute);
 app.use("/api/contact", contactRoute);
 app.use("/api/chat", chatRoute);
+app.use("/api/providers", providerRoute);
+app.use("/api/bookings", bookingRoute);
+app.use("/api/notifications", notificationRoute);
+app.use("/api/wallet", walletRoute);
+app.use("/api/payments", paymentRoute);
+app.use("/api/admin", adminRoute);
 
 app.use(notFound);
 app.use(errorHandler);

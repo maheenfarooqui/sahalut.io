@@ -3,6 +3,7 @@ import bcrypt from "bcrypt";
 import userModel from "../models/user.model.js";
 import { env } from "../config/env.js";
 import { ROLES, SELF_SIGNUP_ROLES } from "../config/roles.js";
+import { getIO, rooms } from "../socket/io.js";
 import { signToken, setAuthCookie, clearAuthCookie } from "../utils/token.js";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -177,5 +178,7 @@ export async function setUserActive(req, res) {
     { new: true, runValidators: true }
   );
   if (!user) return res.status(404).json({ message: "User not found" });
+  // Blocked user ke live sockets bhi foran band
+  if (!user.isActive) getIO()?.in(rooms.user(String(user._id))).disconnectSockets(true);
   res.json({ message: `User ${user.isActive ? "activated" : "blocked"}`, user });
 }

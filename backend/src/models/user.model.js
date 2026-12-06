@@ -25,10 +25,12 @@ const userSchema = new mongoose.Schema(
     avatar: { type: String, default: "" },
     // Sahulat roles: customer (booking karta hai), provider (service deta hai), admin (marketplace chalata hai)
     role: { type: String, enum: ALL_ROLES, default: ROLES.CUSTOMER, index: true },
+    fullName: { type: String, trim: true, default: "" },
     phone: { type: String, trim: true, default: "" },
     area: { type: String, trim: true, default: "" }, // admin dashboard mein area-wise filter ke liye
     // Admin kisi account ko block kar sake. Blocked user ka purana token bhi kaam nahi karega.
     isActive: { type: Boolean, default: true },
+    externalId: { type: String, unique: true, sparse: true }, // data pack id (C00001 / P0001)
     cart: { type: [cartItemSchema], default: [] },
   },
   {
