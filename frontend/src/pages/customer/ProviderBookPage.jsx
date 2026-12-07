@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useForm, useWatch } from "react-hook-form";
@@ -20,7 +20,7 @@ import { useAuth } from "../../hooks/useAuth";
 import { getErrorMessage } from "../../lib/api";
 import { queryKeys } from "../../lib/queryKeys";
 import { addDays, formatCurrency, formatDate, todayPk } from "../../lib/format";
-import { DEFAULT_SLOTS, getService } from "../../config/catalog";
+import { getService } from "../../config/catalog";
 import { cn } from "../../lib/cn";
 
 const dayLabel = (d) =>
@@ -34,15 +34,9 @@ function SlotPicker({ providerId, value, onChange }) {
     queryFn: () => providerService.availability(providerId, from, 7),
   });
 
-  // Calendar nahi hai to agle 7 din default slots (backend sirf conflict check karega)
-  const days = useMemo(() => {
-    if (!data) return [];
-    if (data.hasCalendar) return data.days;
-    return Array.from({ length: 7 }, (_, i) => ({
-      date: addDays(from, i),
-      slots: DEFAULT_SLOTS.map((slot) => ({ slot, booked: false })),
-    }));
-  }, [data, from]);
+  // Backend har din bhejta hai: calendar ke slots (ya standard hours) + booked flag, dono soorton mein
+  const days = data?.days || [];
+  const noOpenDays = days.every((d) => d.slots.length === 0);
 
   const now = Date.now();
   const isPast = (date, slot) => new Date(`${date}T${slot}:00+05:00`).getTime() <= now;
@@ -64,7 +58,7 @@ function SlotPicker({ providerId, value, onChange }) {
         <Alert>{getErrorMessage(error, "Could not load the calendar")}</Alert>
       ) : isPending ? (
         <Skeleton className="h-40" />
-      ) : days.length === 0 ? (
+      ) : noOpenDays ? (
         <Alert type="info">This provider has no open days in this week. Try “Later”.</Alert>
       ) : (
         <div className="space-y-3">

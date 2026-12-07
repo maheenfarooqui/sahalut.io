@@ -41,6 +41,9 @@ export const AREAS = Object.freeze([
 ]);
 
 // Provider verification statuses
+// Jis provider ne calendar set nahi kiya, uske liye standard hours (frontend catalog ke DEFAULT_SLOTS jaise)
+export const DEFAULT_SLOTS = Object.freeze(["09:00", "10:00", "11:00", "12:00", "14:00", "15:00", "16:00", "17:00", "18:00"]);
+
 export const PROVIDER_STATUS = Object.freeze({
   PENDING: "pending",
   VERIFIED: "verified",

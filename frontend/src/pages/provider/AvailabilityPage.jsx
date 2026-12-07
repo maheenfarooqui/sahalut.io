@@ -123,7 +123,11 @@ export default function AvailabilityPage() {
   }
 
   const days = Array.from({ length: 7 }, (_, i) => addDays(from, i));
-  const byDate = Object.fromEntries((cal.data?.days || []).map((d) => [d.date, d.slots]));
+  // Calendar na ho to backend standard hours bhejta hai; yahan sirf booked wale dikhao (baqi abhi save nahi hue)
+  const hasCalendar = Boolean(cal.data?.hasCalendar);
+  const byDate = Object.fromEntries(
+    (cal.data?.days || []).map((d) => [d.date, hasCalendar ? d.slots : d.slots.filter((s) => s.booked)])
+  );
 
   return (
     <div>

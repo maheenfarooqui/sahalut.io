@@ -2,7 +2,7 @@ import mongoose from "mongoose";
 import availabilityModel from "../models/availability.model.js";
 import providerProfileModel from "../models/providerProfile.model.js";
 import bookingModel from "../models/booking.model.js";
-import { PROVIDER_STATUS } from "../config/catalog.js";
+import { DEFAULT_SLOTS, PROVIDER_STATUS } from "../config/catalog.js";
 
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 const SLOT_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
@@ -28,27 +28,36 @@ export async function getAvailability(req, res) {
   if (!profile) return res.status(404).json({ message: "Provider not found" });
 
   const from = DATE_RE.test(req.query.from || "") ? req.query.from : todayPk();
-  const days = Math.min(31, Math.max(1, Number(req.query.days) || 7));
-  const to = addDays(from, days - 1);
+  const days_ = Math.min(31, Math.max(1, Number(req.query.days) || 7));
+  const to = addDays(from, days_ - 1);
 
-  const [calendar, booked] = await Promise.all([
-    availabilityModel.find({ providerProfile: profile._id, date: { $gte: from, $lte: to } }).sort({ date: 1 }).lean(),
+  // hasCalendar poore calendar par (sirf is hafte par nahi), bilkul checkSlotAvailable ki tarah,
+  // warna calendar se aage ke hafte mein UI standard slots dikhata aur backend unhein reject karta
+  const [hasCalendar, calendar, booked] = await Promise.all([
+    availabilityModel.exists({ providerProfile: profile._id }),
+    availabilityModel.find({ providerProfile: profile._id, date: { $gte: from, $lte: to } }).lean(),
     bookingModel
-      .find({ provider: profile.user, slotKey: { $regex: `^${profile.user}\\|` } })
+      .find({ provider: profile.user, slotKey: { $gte: `${profile.user}|${from}`, $lte: `${profile.user}|${to}|~` } })
       .select("slotKey")
       .lean(),
   ]);
   const bookedSet = new Set(booked.map((b) => b.slotKey.split("|").slice(1).join("|"))); // "date|slot"
+  const byDate = new Map(calendar.map((d) => [d.date, d.slots]));
+
+  // Har din wapas bhejo: calendar ho to uske slots (na ho to din off), warna standard hours.
+  // Booked flag dono soorton mein, taake UI booked slot select hi na hone de.
+  const days = Array.from({ length: days_ }, (_, i) => {
+    const date = addDays(from, i);
+    const slots = hasCalendar ? byDate.get(date) || [] : DEFAULT_SLOTS;
+    return { date, slots: [...slots].sort().map((slot) => ({ slot, booked: bookedSet.has(`${date}|${slot}`) })) };
+  });
 
   res.json({
     provider: { _id: profile._id, businessName: profile.businessName },
     from,
     to,
-    hasCalendar: calendar.length > 0,
-    days: calendar.map((d) => ({
-      date: d.date,
-      slots: d.slots.sort().map((slot) => ({ slot, booked: bookedSet.has(`${d.date}|${slot}`) })),
-    })),
+    hasCalendar: Boolean(hasCalendar),
+    days,
   });
 }
 
