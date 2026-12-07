@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { keepPreviousData, useMutation, useQuery } from "@tanstack/react-query";
-import { BadgeCheck, CalendarCheck, Download, ReceiptText, ShieldAlert, Wallet, X } from "lucide-react";
+import { BadgeCheck, CalendarCheck, Download, FileText, ReceiptText, ShieldAlert, Wallet, X } from "lucide-react";
 import toast from "react-hot-toast";
 import StatCard from "../../components/ui/StatCard";
 import Skeleton from "../../components/ui/Skeleton";
@@ -19,6 +19,7 @@ import { adminService } from "../../services/admin.service";
 import { getErrorMessage } from "../../lib/api";
 import { queryKeys } from "../../lib/queryKeys";
 import { formatCurrency, formatNumber } from "../../lib/format";
+import { downloadDashboardPdf } from "../../lib/reportPdf";
 import { AREAS, BOOKING_STATUSES, CATEGORIES } from "../../config/catalog";
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -47,8 +48,18 @@ export default function AdminOverview() {
     onError: (err) => toast.error(getErrorMessage(err, "Export failed")),
   });
 
+  // PDF wahi dashboard data se banta hai jo screen par hai (same filters)
+  const pdf = useMutation({
+    mutationFn: () => downloadDashboardPdf(data, filters),
+    onSuccess: () => toast.success("PDF report downloaded"),
+    onError: () => toast.error("Could not create the PDF"),
+  });
+
   const exportButtons = (
     <div className="flex flex-wrap gap-2">
+      <Button size="sm" variant="outline" disabled={!data || isFetching} loading={pdf.isPending} onClick={() => pdf.mutate()}>
+        <FileText className="size-4" aria-hidden="true" /> Report PDF
+      </Button>
       <Button size="sm" variant="outline" loading={csv.isPending && csv.variables === "bookings"} onClick={() => csv.mutate("bookings")}>
         <Download className="size-4" aria-hidden="true" /> Bookings CSV
       </Button>
