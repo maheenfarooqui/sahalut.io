@@ -13,6 +13,12 @@ import Alert from "../../components/ui/Alert";
 import { useAuth } from "../../hooks/useAuth";
 import { getErrorMessage } from "../../lib/api";
 import { loginSchema } from "../../validations/auth.schema";
+import { env } from "../../config/env";
+
+const DEMO_ACCOUNTS = [
+  { label: "Customer", identifier: "customer@sahulat.test" },
+  { label: "Provider", identifier: "provider@sahulat.test" },
+];
 
 export default function LoginPage() {
   const { login } = useAuth();
@@ -26,6 +32,7 @@ export default function LoginPage() {
   const {
     register,
     handleSubmit,
+    setValue,
     formState: { errors, isSubmitting },
   } = useForm({ resolver: zodResolver(loginSchema), defaultValues: { identifier: "", password: "" } });
 
@@ -40,10 +47,28 @@ export default function LoginPage() {
     }
   };
 
+  const fillDemo = (identifier) => {
+    setValue("identifier", identifier, { shouldValidate: true });
+    setValue("password", env.demoPassword, { shouldValidate: true });
+  };
+
   return (
     <AuthLayout title="Welcome back" subtitle="Log in to book services, manage jobs or run the marketplace.">
       <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-5">
         {serverError && <Alert>{serverError}</Alert>}
+
+        {env.demoPassword && (
+          <div className="rounded-xl border border-mist-300 p-3 text-sm">
+            <p className="mb-2 font-bold">Just looking around? Try a demo account:</p>
+            <div className="flex gap-2">
+              {DEMO_ACCOUNTS.map((acc) => (
+                <Button key={acc.identifier} type="button" variant="outline" size="sm" onClick={() => fillDemo(acc.identifier)}>
+                  {acc.label} demo
+                </Button>
+              ))}
+            </div>
+          </div>
+        )}
 
         <Input
           label="Email or username"
