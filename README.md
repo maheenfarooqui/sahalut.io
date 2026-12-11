@@ -4,6 +4,12 @@ A services marketplace where customers book home, health, bill and tutoring serv
 
 **Live demo:** https://sahalut-io.vercel.app
 
+## Screenshots
+
+| Landing | Services |
+| --- | --- |
+| ![Landing page](docs/screenshots/landing.jpg) | ![Service categories](docs/screenshots/services.jpg) |
+
 ## What it does
 
 - **Customers** book a verified provider, pay from a simulated wallet, track every step and get a receipt with a QR code.
