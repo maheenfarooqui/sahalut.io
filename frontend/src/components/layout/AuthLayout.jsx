@@ -12,9 +12,9 @@ export default function AuthLayout({ title, subtitle, children }) {
   return (
     <div className="grid min-h-screen lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
       <aside className="relative top-0 hidden h-screen flex-col justify-between overflow-hidden bg-gradient-to-br from-brand-500/20 via-navy-800 to-black p-12 text-white border-r border-white/10 lg:sticky lg:flex">
-        <Logo light />
+        <Logo light className="relative z-10" />
 
-        <div>
+        <div className="relative z-10">
           <h2 className="max-w-md text-4xl font-extrabold leading-tight tracking-tight">
             One app for everyday services.
           </h2>
@@ -30,9 +30,10 @@ export default function AuthLayout({ title, subtitle, children }) {
           </ul>
         </div>
 
-        <p className="text-sm text-navy-100/70">FemHack 2026 · Sahulat platform demo.</p>
+        <p className="relative z-10 text-sm text-navy-100/70">FemHack 2026 · Sahulat platform demo.</p>
 
-        <div aria-hidden="true" className="pointer-events-none absolute -bottom-24 -right-24 size-80 animate-[spin_18s_linear_infinite] rounded-full border-[36px] border-brand-500/80 shadow-[0_0_80px_rgb(200_245_60/0.3)]" />
+        {/* Theme mein corners square hain, is liye yeh ghoomta nahi: ghoomta square text ke upar aa jata tha */}
+        <div aria-hidden="true" className="pointer-events-none absolute -bottom-24 -right-24 z-0 size-56 border-[28px] border-brand-500/70 shadow-[0_0_80px_rgb(200_245_60/0.25)]" />
       </aside>
 
       <main className="flex flex-col bg-surface">
