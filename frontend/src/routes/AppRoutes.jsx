@@ -2,9 +2,10 @@ import { lazy, Suspense } from "react";
 import { Route, Routes } from "react-router-dom";
 import ProtectedRoute from "./ProtectedRoute";
 import GuestRoute from "./GuestRoute";
-import DashboardLayout from "../components/layout/DashboardLayout";
 import { PageLoader } from "../components/ui/Spinner";
 
+// Dashboard shell bhi lazy: landing/login page par iska JS load nahi hota
+const DashboardLayout = lazy(() => import("../components/layout/DashboardLayout"));
 // Har page alag chunk mein load hota hai (fast first load)
 const LandingPage = lazy(() => import("../pages/landing/LandingPage"));
 const LoginPage = lazy(() => import("../pages/auth/LoginPage"));
