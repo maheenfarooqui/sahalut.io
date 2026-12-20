@@ -5,7 +5,8 @@ import { nextTrackingNumber } from "../models/counter.model.js";
 import { AREAS, BOOKING_STATUS as S, PROVIDER_STATUS, getService } from "../config/catalog.js";
 import { ROLES } from "../config/roles.js";
 import { appEvents, EVENTS } from "../services/events.js";
-import { checkSlotAvailable } from "./availability.controller.js";
+import slotWatchModel from "../models/slotWatch.model.js";
+import { checkSlotAvailable, findAlternativeProviders, freeSlotsOn } from "./availability.controller.js";
 
 // ---------------------------------------------------------------
 // State machine: [current status][next status] = kaun se roles yeh kar sakte hain
@@ -60,6 +61,29 @@ const POPULATE = [
   { path: "statusHistory.by", select: "username role" },
 ];
 
+// ================= Slot clash (409) =================
+
+const SLOT_TAKEN_MSG = "This slot was just booked by someone else.";
+
+// Slot clash par customer ko 3 raste: (1) isi provider ke doosre khaali slots,
+// (2) slot khulne par notification (waitlist), (3) isi area ke doosre free providers (achi rating pehle)
+async function slotConflict(res, { profile, service, area, date, slot, message = SLOT_TAKEN_MSG, availableSlots }) {
+  const providerUserId = String(profile.user._id ?? profile.user);
+  const [freeSlots, alternatives] = await Promise.all([
+    availableSlots ?? freeSlotsOn(profile._id, providerUserId, date),
+    findAlternativeProviders({ excludeProfileId: profile._id, serviceCode: service.code, area, date, slot }),
+  ]);
+  return res.status(409).json({
+    code: "SLOT_UNAVAILABLE",
+    message,
+    requested: { providerId: profile._id, serviceCode: service.code, area, date, slot },
+    availableSlots: freeSlots,
+    alternatives,
+    // Waitlist sirf tab jab slot booked ho (calendar mein hi na ho to khulega nahi)
+    canWaitlist: message === SLOT_TAKEN_MSG,
+  });
+}
+
 // ================= Create =================
 
 // POST /api/bookings   (customer)
@@ -94,16 +118,15 @@ export async function createBooking(req, res) {
   }
 
   // Provider ke calendar ke mutabiq slot khula hai?
-  const avail = await checkSlotAvailable(profile._id, scheduledFor, slot);
-  if (!avail.ok) return res.status(409).json({ message: avail.message, availableSlots: avail.available });
-
   const providerUserId = String(profile.user._id);
+  const conflict = { profile, service, area, date: scheduledFor, slot };
+  const avail = await checkSlotAvailable(profile._id, scheduledFor, slot, providerUserId);
+  if (!avail.ok) return slotConflict(res, { ...conflict, message: avail.message, availableSlots: avail.available });
+
   const slotKey = `${providerUserId}|${scheduledFor}|${slot}`;
 
   // Pehle check (taake tracking number zaya na ho). Asli guarantee neeche unique index deta hai.
-  if (await bookingModel.exists({ slotKey })) {
-    return res.status(409).json({ message: "This slot is already booked for this provider. Pick another slot." });
-  }
+  if (await bookingModel.exists({ slotKey })) return slotConflict(res, conflict);
   const trackingNumber = await nextTrackingNumber();
 
   try {
@@ -135,11 +158,48 @@ export async function createBooking(req, res) {
     await booking.populate(POPULATE);
     res.status(201).json({ message: "Booking requested", booking });
   } catch (err) {
-    if (err.code === 11000 && err.keyPattern?.slotKey) {
-      return res.status(409).json({ message: "This slot is already booked for this provider. Pick another slot." });
-    }
+    // Do customers ek hi waqt: jo DB mein pehle pohncha woh jeeta, doosre ko options
+    if (err.code === 11000 && err.keyPattern?.slotKey) return slotConflict(res, conflict);
     throw err;
   }
+}
+
+// POST /api/bookings/waitlist   (customer)
+// body: { providerId, serviceCode, scheduledFor, slot, area }  -> slot khulne par notification
+export async function joinSlotWaitlist(req, res) {
+  const { providerId, scheduledFor, slot } = req.body;
+  const service = req.body.serviceCode ? getService(req.body.serviceCode) : null;
+  if (!service || !mongoose.isValidObjectId(providerId) || !DATE_RE.test(String(scheduledFor || "")) || !SLOT_RE.test(String(slot))) {
+    return res.status(400).json({ message: "providerId, serviceCode, scheduledFor (YYYY-MM-DD) and slot (HH:MM) are required" });
+  }
+  const when = slotToDate(scheduledFor, slot);
+  if (when <= new Date()) return res.status(400).json({ message: "This slot is already in the past" });
+
+  const profile = await providerProfileModel.findOne({ _id: providerId, status: PROVIDER_STATUS.VERIFIED }).select("user");
+  if (!profile) return res.status(404).json({ message: "Provider not found" });
+
+  const slotKey = `${profile.user}|${scheduledFor}|${slot}`;
+  if (!(await bookingModel.exists({ slotKey }))) {
+    return res.status(409).json({ message: "This slot is free right now. Book it directly." });
+  }
+
+  await slotWatchModel.updateOne(
+    { customer: req.user.id, slotKey },
+    {
+      $set: {
+        provider: profile.user,
+        providerProfile: profile._id,
+        serviceCode: service.code,
+        area: canonicalArea(req.body.area) || "",
+        date: scheduledFor,
+        slot,
+        expireAt: when,
+      },
+      $unset: { notifiedAt: "" },
+    },
+    { upsert: true }
+  );
+  res.status(201).json({ message: "We will notify you if this slot opens up" });
 }
 
 // ================= Read =================

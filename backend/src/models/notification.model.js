@@ -7,7 +7,7 @@ const notificationSchema = new mongoose.Schema(
     user: { type: mongoose.Schema.Types.ObjectId, ref: "user", required: true },
     type: {
       type: String,
-      enum: ["booking_created", "booking_status", "payment", "refund", "provider_review", "review", "system"],
+      enum: ["booking_created", "booking_status", "payment", "refund", "provider_review", "review", "slot_open", "system"],
       required: true,
     },
     title: { type: String, required: true },
@@ -16,6 +16,11 @@ const notificationSchema = new mongoose.Schema(
       bookingId: { type: mongoose.Schema.Types.ObjectId, ref: "Booking" },
       trackingNumber: String,
       status: String,
+      // slot_open: kis provider ka kaun sa slot khula (frontend seedha booking page khole)
+      providerProfileId: { type: mongoose.Schema.Types.ObjectId, ref: "ProviderProfile" },
+      serviceCode: String,
+      date: String,
+      slot: String,
     },
     read: { type: Boolean, default: false },
     readAt: Date,

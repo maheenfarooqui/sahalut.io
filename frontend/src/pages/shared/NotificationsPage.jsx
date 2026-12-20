@@ -14,6 +14,7 @@ import { useSocket } from "../../hooks/useSocket";
 import { queryKeys } from "../../lib/queryKeys";
 import { formatDateTime } from "../../lib/format";
 import { cn } from "../../lib/cn";
+import { notificationLink } from "../../lib/notificationLink";
 
 export default function NotificationsPage() {
   const [page, setPage] = useState(1);
@@ -83,16 +84,16 @@ export default function NotificationsPage() {
                     <p className="mt-1 text-xs text-muted">{formatDateTime(n.createdAt)}</p>
                   </div>
                   <div className="flex gap-2">
-                    {n.data?.bookingId && (
+                    {notificationLink(n) && (
                       <Button
                         size="sm"
                         variant="outline"
                         onClick={() => {
                           if (!n.read) readOne.mutate(n._id);
-                          navigate(`/dashboard/bookings/${n.data.bookingId}`);
+                          navigate(notificationLink(n));
                         }}
                       >
-                        Open booking
+                        {n.type === "slot_open" ? "Book now" : "Open booking"}
                       </Button>
                     )}
                     {!n.read && (

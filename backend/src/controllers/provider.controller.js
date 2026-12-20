@@ -10,6 +10,7 @@ import {
 } from "../config/catalog.js";
 import { uploadFile, deleteFile } from "../services/storage.service.js";
 import { appEvents, EVENTS } from "../services/events.js";
+import { bookableProviderUsers } from "../services/providerFilter.js";
 
 // Public ko kabhi documents (CNIC) ya admin notes nahi dikhne chahiye
 const PUBLIC_FIELDS =
@@ -158,7 +159,7 @@ export async function updateMyProviderProfile(req, res) {
 // Sirf VERIFIED providers dikhte hain, verified badge (isVerified) ke saath
 export async function listVerifiedProviders(req, res) {
   const { page, limit, skip } = pagination(req.query);
-  const filter = { status: PROVIDER_STATUS.VERIFIED };
+  const filter = { status: PROVIDER_STATUS.VERIFIED, user: await bookableProviderUsers() };
   if (req.query.service) filter.services = String(req.query.service).toUpperCase();
   if (req.query.category) filter.categories = String(req.query.category);
   if (req.query.area) filter.areas = new RegExp(`^${escapeRegex(req.query.area)}$`, "i");
@@ -193,7 +194,7 @@ export function listCategories(req, res) {
 export async function getVerifiedProvider(req, res) {
   if (!mongoose.isValidObjectId(req.params.id)) return res.status(400).json({ message: "Invalid ID" });
   const profile = await providerProfileModel
-    .findOne({ _id: req.params.id, status: PROVIDER_STATUS.VERIFIED })
+    .findOne({ _id: req.params.id, status: PROVIDER_STATUS.VERIFIED, user: await bookableProviderUsers() })
     .select(PUBLIC_FIELDS)
     .populate("user", "username avatar");
   if (!profile) return res.status(404).json({ message: "Provider not found" });

@@ -2,6 +2,7 @@
 // Controllers sirf event emit karte hain; kis ko kya pohnchna hai yeh sab yahan hai.
 import { appEvents, EVENTS } from "./events.js";
 import { notify } from "./notification.service.js";
+import slotWatchModel from "../models/slotWatch.model.js";
 import { emitTo, rooms } from "../socket/io.js";
 import { ROLES } from "../config/roles.js";
 import { BOOKING_STATUS as S } from "../config/catalog.js";
@@ -80,8 +81,32 @@ appEvents.on(
     for (const userId of targets) {
       await notify(userId, { type: "booking_status", title: `Booking ${to}`, message, data });
     }
+
+    if (to === S.CANCELLED) await notifySlotWatchers(booking);
   })
 );
+
+// Cancel se slot khula: waitlist walon ko batao. Pehle aao pehle pao, booking unhein khud karni hai
+// (slotKey unique index phir bhi double booking rokta hai).
+async function notifySlotWatchers(booking) {
+  if (!booking.slot || booking.scheduledFor <= new Date()) return;
+  const date = new Date(booking.scheduledFor.getTime() + 5 * 36e5).toISOString().slice(0, 10); // Karachi date
+  const slotKey = `${idOf(booking.provider)}|${date}|${booking.slot}`;
+  const watchers = await slotWatchModel.find({ slotKey, notifiedAt: null }).lean();
+  if (!watchers.length) return;
+  await slotWatchModel.updateMany({ _id: { $in: watchers.map((w) => w._id) } }, { $set: { notifiedAt: new Date() } });
+
+  const businessName = booking.providerProfile?.businessName || "Your provider";
+  for (const w of watchers) {
+    if (idOf(w.customer) === idOf(booking.customer)) continue;
+    await notify(idOf(w.customer), {
+      type: "slot_open",
+      title: "Slot is open now",
+      message: `${businessName} is free again on ${date} at ${booking.slot}. Book it before someone else does.`,
+      data: { providerProfileId: w.providerProfile, serviceCode: w.serviceCode, date, slot: booking.slot },
+    });
+  }
+}
 
 appEvents.on(
   EVENTS.PROVIDER_REVIEWED,

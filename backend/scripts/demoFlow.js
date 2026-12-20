@@ -216,7 +216,7 @@ async function main() {
   const p1 = await call("GET", "/providers?service=S004&limit=50");
   const withCal = [];
   for (const pr of p1.data.providers) {
-    const av = await call("GET", `/providers/${pr._id}/availability?from=2026-12-06&days=7`);
+    const av = await call("GET", `/providers/${pr._id}/availability?from=${new Date(Date.now() + 5 * 36e5 + 864e5).toISOString().slice(0, 10)}&days=7`);
     if (av.data.hasCalendar) { withCal.push({ pr, av: av.data }); break; }
   }
   check("imported provider has a calendar", withCal.length === 1);
@@ -227,11 +227,32 @@ async function main() {
     const off = await call("POST", "/bookings", { token: C, body: { providerId: pr._id, serviceCode: "S004", scheduledFor: freeDay.date, slot: "23:30", area } });
     check("slot outside calendar -> 409 with available slots", off.status === 409 && Array.isArray(off.data.availableSlots), off.data.message);
     const slot = freeDay.slots.find((s) => !s.booked).slot;
-    const ok = await call("POST", "/bookings", { token: C, body: { providerId: pr._id, serviceCode: "S004", scheduledFor: freeDay.date, slot, area } });
-    check(`calendar slot ${freeDay.date} ${slot} -> booked`, ok.status === 201, ok.data.message);
+    // Do customers ek hi waqt ek hi slot: ek jeetta hai, doosre ko 409 + options
+    const body = { providerId: pr._id, serviceCode: "S004", scheduledFor: freeDay.date, slot, area };
+    const [r1, r2] = await Promise.all([call("POST", "/bookings", { token: C, body }), call("POST", "/bookings", { token: C2, body })]);
+    const [ok, lost] = r1.status === 201 ? [r1, r2] : [r2, r1];
+    const [winTok, loseTok, loseSock] = r1.status === 201 ? [C, C2, sC2] : [C2, C, sC];
+    check(`same slot, 2 customers at once -> 201 + 409 [${r1.status}, ${r2.status}]`, ok.status === 201 && lost.status === 409, lost.data.message);
+    check("409 says SLOT_UNAVAILABLE and offers waitlist", lost.data.code === "SLOT_UNAVAILABLE" && lost.data.canWaitlist === true);
+    check("409 availableSlots excludes the taken slot", Array.isArray(lost.data.availableSlots) && !lost.data.availableSlots.includes(slot));
+    check(
+      `409 alternatives: ${lost.data.alternatives?.length} other provider(s), same area first, then best rated`,
+      Array.isArray(lost.data.alternatives) &&
+        lost.data.alternatives.every((a, i, arr) => {
+          const prev = arr[i - 1];
+          if (String(a._id) === String(pr._id)) return false;
+          if (!prev) return true;
+          if (prev.sameArea !== a.sameArea) return prev.sameArea && !a.sameArea; // area wale pehle
+          return prev.ratingAvg >= a.ratingAvg;
+        })
+    );
     const av2 = await call("GET", `/providers/${pr._id}/availability?from=${freeDay.date}&days=1`);
     check("slot now shows booked:true", av2.data.days[0].slots.find((s) => s.slot === slot)?.booked === true);
-    if (ok.data.booking) await call("PATCH", `/bookings/${ok.data.booking._id}/status`, { token: C, body: { status: "Cancelled", reason: "Demo cleanup" } });
+
+    const wl = await call("POST", "/bookings/waitlist", { token: loseTok, body });
+    check("loser joins waitlist -> 201", wl.status === 201, wl.data.message);
+    if (ok.data.booking) await call("PATCH", `/bookings/${ok.data.booking._id}/status`, { token: winTok, body: { status: "Cancelled", reason: "Demo cleanup" } });
+    check("waitlisted customer notified when slot opens", await waitFor(loseSock, "notification:new", (p) => p.notification.type === "slot_open" && p.notification.data?.slot === slot));
   }
 
   [sC, sP, sA, sC2].forEach((s) => s.close());

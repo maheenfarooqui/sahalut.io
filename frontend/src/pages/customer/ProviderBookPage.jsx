@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useForm, useWatch } from "react-hook-form";
-import { ArrowLeft, CalendarDays, MapPin } from "lucide-react";
+import { ArrowLeft, BellRing, CalendarDays, MapPin } from "lucide-react";
 import toast from "react-hot-toast";
 import Card from "../../components/ui/Card";
 import Button from "../../components/ui/Button";
@@ -103,13 +103,110 @@ function SlotPicker({ providerId, value, onChange }) {
   );
 }
 
+// Slot clash (409) ke baad 3 raste: isi provider ka doosra slot, khulne par notify, ya doosra provider
+function SlotClashPanel({ clash, onPickSlot }) {
+  const { requested, availableSlots = [], alternatives = [], canWaitlist } = clash;
+  const waitlist = useMutation({
+    mutationFn: () =>
+      bookingService.joinWaitlist({
+        providerId: requested.providerId,
+        serviceCode: requested.serviceCode,
+        scheduledFor: requested.date,
+        slot: requested.slot,
+        area: requested.area,
+      }),
+    onSuccess: (d) => toast.success(d.message),
+  });
+
+  return (
+    <div className="space-y-4 rounded-md border border-amber-500/30 bg-amber-500/10 p-4 text-sm">
+      <p className="font-bold text-heading">
+        {clash.message} ({dayLabel(requested.date)}, {requested.slot}). What would you like to do?
+      </p>
+
+      <div>
+        <p className="mb-1.5 font-semibold text-heading">1. Pick another time with this provider</p>
+        {availableSlots.length ? (
+          <div className="flex flex-wrap gap-1.5">
+            {availableSlots.map((s) => (
+              <Button key={s} size="sm" variant="outline" onClick={() => onPickSlot({ date: requested.date, slot: s })}>
+                {s}
+              </Button>
+            ))}
+          </div>
+        ) : (
+          <p className="text-muted">No other free slots that day. Try another day in the calendar above.</p>
+        )}
+      </div>
+
+      {canWaitlist && (
+        <div>
+          <p className="mb-1.5 font-semibold text-heading">2. Wait for this slot</p>
+          {waitlist.isSuccess ? (
+            <p className="flex items-center gap-1.5 text-emerald-300">
+              <BellRing className="size-4" aria-hidden="true" /> You will get a notification if this slot opens up.
+            </p>
+          ) : (
+            <>
+              <Button size="sm" variant="outline" loading={waitlist.isPending} onClick={() => waitlist.mutate()}>
+                <BellRing className="size-4" aria-hidden="true" /> Notify me if it opens
+              </Button>
+              {waitlist.isError && <p className="mt-1 text-red-300">{getErrorMessage(waitlist.error)}</p>}
+            </>
+          )}
+        </div>
+      )}
+
+      <div>
+        <p className="mb-1.5 font-semibold text-heading">{canWaitlist ? "3" : "2"}. Book another provider free at this time</p>
+        {alternatives.length ? (
+          <ul className="divide-y divide-amber-500/20">
+            {alternatives.map((a) => (
+              <li key={a._id} className="flex flex-wrap items-center justify-between gap-2 py-2">
+                <div>
+                  <p className="font-bold text-heading">{a.businessName}</p>
+                  <Stars value={a.ratingAvg} count={a.ratingCount} />
+                  {!a.sameArea && (
+                    <p className="mt-0.5 flex items-center gap-1 text-xs text-muted">
+                      <MapPin className="size-3" aria-hidden="true" /> Not in {requested.area} · serves {a.areas.slice(0, 3).join(", ")}
+                      {a.areas.length > 3 ? "…" : ""}
+                    </p>
+                  )}
+                </div>
+                <Link
+                  to={`/dashboard/services/${a._id}?${new URLSearchParams({
+                    service: requested.serviceCode,
+                    date: requested.date,
+                    slot: requested.slot,
+                  })}`}
+                  className="rounded-md bg-navy-800 px-3 py-1.5 text-xs font-bold text-white hover:bg-navy-900"
+                >
+                  Book at {requested.slot}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="text-muted">No other provider is free at this time.</p>
+        )}
+      </div>
+    </div>
+  );
+}
+
+// key se provider badalne par form/slot/error sab reset (alternative provider par jaate waqt)
 export default function ProviderBookPage() {
   const { providerId } = useParams();
+  return <ProviderBook key={providerId} providerId={providerId} />;
+}
+
+function ProviderBook({ providerId }) {
   const [params] = useSearchParams();
   const { user } = useAuth();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
-  const [pick, setPick] = useState({ date: "", slot: "" });
+  // Notification / alternative provider link se aaye to wahi slot pehle se select
+  const [pick, setPick] = useState({ date: params.get("date") || "", slot: params.get("slot") || "" });
 
   const provider = useQuery({ queryKey: queryKeys.provider(providerId), queryFn: () => providerService.get(providerId) });
   const reviews = useQuery({ queryKey: queryKeys.providerReviews(providerId), queryFn: () => providerService.reviews(providerId) });
@@ -136,7 +233,18 @@ export default function ProviderBookPage() {
       toast.success(`Booking ${booking.trackingNumber} requested`);
       navigate(`/dashboard/bookings/${booking._id}`);
     },
+    // Slot clash: calendar refresh karo taake abhi booked hua slot bhi kat jaye
+    onError: (err) => {
+      if (err.response?.status === 409) queryClient.invalidateQueries({ queryKey: ["providers", "availability"] });
+    },
   });
+  const clash = create.error?.response?.status === 409 && create.error.response.data?.code === "SLOT_UNAVAILABLE"
+    ? create.error.response.data
+    : null;
+  const pickFromClash = (v) => {
+    setPick(v);
+    create.reset();
+  };
 
   if (provider.isError) return <QueryError error={provider.error} onRetry={provider.refetch} />;
   if (provider.isPending) return <Skeleton className="h-96" />;
@@ -238,7 +346,11 @@ export default function ProviderBookPage() {
             <CalendarDays className="size-5 text-brand-600" aria-hidden="true" /> Request a booking
           </h3>
           <form onSubmit={handleSubmit(onSubmit)} noValidate className="mt-5 space-y-5">
-            {create.isError && <Alert>{getErrorMessage(create.error, "Could not create the booking")}</Alert>}
+            {clash ? (
+              <SlotClashPanel clash={clash} onPickSlot={pickFromClash} />
+            ) : (
+              create.isError && <Alert>{getErrorMessage(create.error, "Could not create the booking")}</Alert>
+            )}
 
             <div className="grid gap-5 sm:grid-cols-2">
               <Select label="Service" {...register("serviceCode", { required: true })}>

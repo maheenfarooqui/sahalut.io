@@ -1,6 +1,7 @@
 import express from "express";
 import {
   createBooking,
+  joinSlotWaitlist,
   listBookings,
   getBooking,
   getBookingHistory,
@@ -17,6 +18,8 @@ router.get("/track/:trackingNumber", trackBooking);
 
 // Sirf customer booking bana sakta hai
 router.post("/", verifyToken, customerOnly, createBooking);
+// Booked slot khulne par notification (slot clash ke 409 ke baad)
+router.post("/waitlist", verifyToken, customerOnly, joinSlotWaitlist);
 
 // Teeno roles; controller role ke hisaab se scope aur ownership check karta hai
 router.get("/", verifyToken, listBookings);

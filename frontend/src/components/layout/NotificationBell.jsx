@@ -7,6 +7,7 @@ import { notificationService } from "../../services/notification.service";
 import { queryKeys } from "../../lib/queryKeys";
 import { timeAgo } from "../../lib/format";
 import { cn } from "../../lib/cn";
+import { notificationLink } from "../../lib/notificationLink";
 import Spinner from "../ui/Spinner";
 
 // Unread count socket se live aata hai ("connected", "notification:new", "notification:count")
@@ -58,7 +59,8 @@ export default function NotificationBell() {
   const openNotification = (n) => {
     if (!n.read) readOne.mutate(n._id);
     setOpen(false);
-    if (n.data?.bookingId) navigate(`/dashboard/bookings/${n.data.bookingId}`);
+    const to = notificationLink(n);
+    if (to) navigate(to);
   };
 
   return (
